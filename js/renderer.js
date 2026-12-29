@@ -276,21 +276,22 @@
     }
 
     _drawWorkshopBackdrop(ctx, w, h, strobe, lightMode) {
+      // Dark steampunk obsidian-soot & warm bronze vignette
       var bg = ctx.createRadialGradient(
-        this.geom.cx, this.geom.cy - 20, this.geom.dialR * 0.4,
-        this.geom.cx, this.geom.cy, Math.max(w, h) * 0.78
+        this.geom.cx, this.geom.cy - 20, this.geom.dialR * 0.35,
+        this.geom.cx, this.geom.cy, Math.max(w, h) * 0.82
       );
-      bg.addColorStop(0, "#242c44");
-      bg.addColorStop(0.55, "#141a2b");
-      bg.addColorStop(1, "#090c14");
+      bg.addColorStop(0, "#231c24");
+      bg.addColorStop(0.5, "#11131c");
+      bg.addColorStop(1, "#06070b");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle wood paneling stripes along the workshop wall
       ctx.save();
-      ctx.strokeStyle = "rgba(244, 211, 137, 0.032)";
+      // Riveted iron workshop wall panels
+      ctx.strokeStyle = "rgba(200, 120, 64, 0.05)";
       ctx.lineWidth = 1;
-      var plankW = 68;
+      var plankW = 84;
       for (var x = plankW; x < w; x += plankW) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
@@ -298,14 +299,45 @@
         ctx.stroke();
       }
 
-      // Soft warm shelf halo directly beneath clock
+      // Silhouetted giant background clockwork gears slowly turning in the shadows
+      var bgAngle = strobe.elapsed * 0.12;
+      this._drawGear(ctx, w * 0.14, h * 0.24, Math.min(w, h) * 0.16, 16, bgAngle, "rgba(42, 30, 24, 0.38)");
+      this._drawGear(ctx, w * 0.86, h * 0.72, Math.min(w, h) * 0.19, 18, -bgAngle * 0.8, "rgba(42, 30, 24, 0.36)");
+      this._drawGear(ctx, w * 0.82, h * 0.20, Math.min(w, h) * 0.10, 12, bgAngle * 1.3, "rgba(56, 36, 24, 0.30)");
+
+      // Copper steam pipes along the left & right workshop walls
+      if (w > 540) {
+        var pipeGradL = ctx.createLinearGradient(18, 0, 32, 0);
+        pipeGradL.addColorStop(0, "#3b1b0e");
+        pipeGradL.addColorStop(0.5, "#9c4d27");
+        pipeGradL.addColorStop(1, "#2a1209");
+        ctx.fillStyle = pipeGradL;
+        ctx.fillRect(22, 0, 11, h);
+
+        // Brass pipe flange rings
+        ctx.fillStyle = "#b5853b";
+        for (var py = 64; py < h; py += 140) {
+          ctx.fillRect(19, py, 17, 7);
+        }
+
+        // Right-side copper pipe
+        ctx.fillStyle = pipeGradL;
+        ctx.fillRect(w - 33, 0, 11, h);
+        ctx.fillStyle = "#b5853b";
+        for (var py2 = 110; py2 < h; py2 += 140) {
+          ctx.fillRect(w - 36, py2, 17, 7);
+        }
+      }
+
+      // Soft warm amber & copper workshop glow behind the clock
       var halo = ctx.createRadialGradient(
-        this.geom.cx, this.geom.cy, this.geom.dialR * 0.8,
-        this.geom.cx, this.geom.cy, this.geom.dialR * 2.7
+        this.geom.cx, this.geom.cy, this.geom.dialR * 0.75,
+        this.geom.cx, this.geom.cy, this.geom.dialR * 2.8
       );
-      var glowAlpha = lightMode === "steady" ? 0.14 : (0.10 + strobe.lampPulse * 0.06);
-      halo.addColorStop(0, "rgba(255, 190, 92, " + glowAlpha.toFixed(3) + ")");
-      halo.addColorStop(1, "rgba(255, 190, 92, 0)");
+      var glowAlpha = lightMode === "steady" ? 0.16 : (0.11 + strobe.lampPulse * 0.07);
+      halo.addColorStop(0, "rgba(255, 168, 76, " + glowAlpha.toFixed(3) + ")");
+      halo.addColorStop(0.55, "rgba(184, 92, 46, " + (glowAlpha * 0.35).toFixed(3) + ")");
+      halo.addColorStop(1, "rgba(255, 168, 76, 0)");
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
@@ -403,21 +435,21 @@
       ctx.save();
 
       // Drop shadow on wall
-      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
       ctx.beginPath();
       this._roundRectPath(ctx, cx - hw + 8, topY + r * 0.42 + 10, hw * 2, botY - (topY + r * 0.42), 14);
       ctx.fill();
 
-      // Main walnut cabinet body
-      var woodGrad = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0);
-      woodGrad.addColorStop(0, "#2b1910");
-      woodGrad.addColorStop(0.22, "#4a2c1c");
-      woodGrad.addColorStop(0.5, "#593521");
-      woodGrad.addColorStop(0.82, "#3f2416");
-      woodGrad.addColorStop(1, "#24140c");
-      ctx.fillStyle = woodGrad;
-      ctx.strokeStyle = "#7a532c";
-      ctx.lineWidth = 2.5;
+      // Burnished copper & dark bronze clockmaker cabinet body
+      var copperGrad = ctx.createLinearGradient(cx - hw, 0, cx + hw, 0);
+      copperGrad.addColorStop(0, "#381c12");
+      copperGrad.addColorStop(0.18, "#7d3e22");
+      copperGrad.addColorStop(0.5, "#9c512d");
+      copperGrad.addColorStop(0.82, "#6c331b");
+      copperGrad.addColorStop(1, "#2c140c");
+      ctx.fillStyle = copperGrad;
+      ctx.strokeStyle = "#d49b4b";
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(cx - hw, botY - 8);
       ctx.lineTo(cx - hw, cy - r * 0.96);
@@ -431,34 +463,41 @@
       ctx.fill();
       ctx.stroke();
 
-      // Inner recessed carved bevel panel
-      ctx.strokeStyle = "rgba(244, 211, 137, 0.16)";
+      // Inner recessed brass-rimmed faceplate
+      ctx.strokeStyle = "rgba(245, 212, 135, 0.28)";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       this._roundRectPath(ctx, cx - hw + 12, cy - r * 0.85, hw * 2 - 24, botY - (cy - r * 0.85) - 4, 10);
       ctx.stroke();
 
-      // Decorative alpine leaf flourishes on side cheeks
-      ctx.fillStyle = "rgba(182, 132, 62, 0.22)";
-      [-1, 1].forEach(function (side) {
+      // Corner brass rivets on the copper cabinet
+      ctx.fillStyle = "#f5d487";
+      var rivetPts = [
+        [cx - hw + 20, cy - r * 0.77],
+        [cx + hw - 20, cy - r * 0.77],
+        [cx - hw + 20, botY - 12],
+        [cx + hw - 20, botY - 12]
+      ];
+      for (var rv = 0; rv < rivetPts.length; rv++) {
         ctx.beginPath();
-        ctx.ellipse(cx + side * (hw - 22), cy + r * 0.25, r * 0.08, r * 0.28, side * 0.18, 0, TWO_PI);
+        ctx.arc(rivetPts[rv][0], rivetPts[rv][1], 3, 0, TWO_PI);
         ctx.fill();
-      });
+      }
 
-      // Lower carved plinth trim
+      // Lower riveted copper-brass plinth trim
       var trimGrad = ctx.createLinearGradient(0, botY - 8, 0, botY + 12);
-      trimGrad.addColorStop(0, "#6d4325");
-      trimGrad.addColorStop(1, "#2a170c");
+      trimGrad.addColorStop(0, "#b86838");
+      trimGrad.addColorStop(0.5, "#6e3418");
+      trimGrad.addColorStop(1, "#2a1309");
       ctx.fillStyle = trimGrad;
       ctx.beginPath();
       this._roundRectPath(ctx, cx - hw - 12, botY - 4, hw * 2 + 24, 18, 6);
       ctx.fill();
-      ctx.strokeStyle = "rgba(244, 211, 137, 0.3)";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(245, 212, 135, 0.45)";
+      ctx.lineWidth = 1.2;
       ctx.stroke();
 
-      // Pitched alpine chalet gable roof with brass trim
+      // Hammered copper gable roof with antique brass trim
       var roofOver = hw + r * 0.28;
       var roofY = cy - r * 0.84;
       ctx.beginPath();
@@ -471,20 +510,23 @@
       ctx.closePath();
 
       var roofGrad = ctx.createLinearGradient(0, topY - r * 0.2, 0, roofY + r * 0.2);
-      roofGrad.addColorStop(0, "#6b3e21");
-      roofGrad.addColorStop(0.6, "#3a2112");
-      roofGrad.addColorStop(1, "#1e1008");
+      roofGrad.addColorStop(0, "#c86d3b");
+      roofGrad.addColorStop(0.55, "#6e3318");
+      roofGrad.addColorStop(1, "#2b1208");
       ctx.fillStyle = roofGrad;
       ctx.fill();
-      ctx.strokeStyle = "#c99746";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f5d487";
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
-      // Brass finial at apex
-      ctx.fillStyle = "#f4d389";
+      // Brass pressure-spire finial at apex
+      ctx.fillStyle = "#f5d487";
       ctx.beginPath();
-      ctx.arc(cx, topY - r * 0.19, r * 0.065, 0, TWO_PI);
+      ctx.arc(cx, topY - r * 0.19, r * 0.068, 0, TWO_PI);
       ctx.fill();
+      ctx.strokeStyle = "#5c3910";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
 
       ctx.restore();
     }

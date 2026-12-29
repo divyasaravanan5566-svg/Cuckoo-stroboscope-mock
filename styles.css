@@ -1,19 +1,22 @@
 :root {
-  --bg-deep: #0f131f;
-  --bg-mid: #1a2133;
-  --wood-dark: #2c1b12;
-  --wood-mid: #472b1c;
-  --brass-bright: #f4d389;
-  --brass-mid: #c99746;
-  --brass-dark: #7a5520;
+  --bg-deep: #07090e;
+  --bg-mid: #121622;
+  --wood-dark: #24140e;
+  --wood-mid: #402318;
+  --copper-bright: #e68a53;
+  --copper-mid: #b85c2e;
+  --copper-dark: #632b12;
+  --brass-bright: #f5d487;
+  --brass-mid: #c7933e;
+  --brass-dark: #704c18;
   --amber-glow: #ffb84d;
   --emerald: #5ee39a;
   --coral: #ff7b6b;
   --cream: #f5ebd4;
-  --cream-dim: #c8ba9f;
-  --panel-bg: rgba(18, 22, 34, 0.84);
-  --panel-border: rgba(201, 151, 70, 0.38);
-  --shadow-lg: 0 20px 55px rgba(0, 0, 0, 0.58);
+  --cream-dim: #c6b79c;
+  --panel-bg: rgba(12, 14, 21, 0.88);
+  --panel-border: rgba(200, 118, 62, 0.45);
+  --shadow-lg: 0 22px 60px rgba(0, 0, 0, 0.72);
   --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
 }
@@ -28,7 +31,7 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 35%, #232b42 0%, #121725 58%, #0a0d16 100%);
+  background: radial-gradient(circle at 50% 35%, #1d1a24 0%, #0d0f17 58%, #06070b 100%);
   color: var(--cream);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   user-select: none;
@@ -408,9 +411,9 @@ kbd {
   align-items: center;
   gap: 16px;
   padding: 11px 18px 13px;
-  background: linear-gradient(180deg, rgba(24, 19, 16, 0.94), rgba(13, 15, 24, 0.98));
-  border-top: 1px solid rgba(201, 151, 70, 0.45);
-  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(180deg, rgba(22, 16, 15, 0.96), rgba(10, 12, 18, 0.98));
+  border-top: 1px solid rgba(200, 118, 62, 0.52);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
   z-index: 20;
 }
 
