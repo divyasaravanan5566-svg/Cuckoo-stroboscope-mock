@@ -20,6 +20,7 @@
       this.vy = 0;
       this.facing = 1; // 1 right, -1 left
       this.onGround = false;
+      this.exitReached = false;
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
       this.walkCycle = 0;
@@ -42,6 +43,9 @@
       this.gears = [];
       this.gearsFrozen = false;
       this.gearHitCooldown = 0;
+      this.exitDoor = null;
+      this.exitReached = false;
+      this.currentLevel = 1;
 
       // Energy & Recharge Pads
       this.dashEnergy = 100;
@@ -88,13 +92,28 @@
         { baseX: this.worldW * 0.72, baseY: floorY - 46, x: this.worldW * 0.72, y: floorY - 46, r: 12, ampY: 22, speed: 2.2, phase: Math.PI }
       ];
 
-      // Flashing stroboscope gears along the workshop crossing
+      // Flashing stroboscope gears along the workshop crossing (2 gear nodes on Level 1)
       var gearR = Math.max(22, Math.min(34, this.worldW * 0.036));
-      this.gears = [
-        { x: this.worldW * 0.38, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.4 },
-        { x: this.worldW * 0.50, y: floorY - gearR * 1.15 + 2, r: gearR * 1.1, teeth: 12, angle: 0.4, speed: -3.8 },
-        { x: this.worldW * 0.62, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.8, speed: 3.4 }
-      ];
+      if (this.currentLevel === 1) {
+        this.gears = [
+          { x: this.worldW * 0.44, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.0 },
+          { x: this.worldW * 0.56, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.5, speed: -3.0 }
+        ];
+      } else {
+        this.gears = [
+          { x: this.worldW * 0.38, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.4 },
+          { x: this.worldW * 0.50, y: floorY - gearR * 1.15 + 2, r: gearR * 1.1, teeth: 12, angle: 0.4, speed: -3.8 },
+          { x: this.worldW * 0.62, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.8, speed: 3.4 }
+        ];
+      }
+
+      // Clean Attic Exit Arch on the right platform
+      this.exitDoor = {
+        x: this.worldW - 64,
+        y: floorY - 54,
+        w: 36,
+        h: 54
+      };
 
       // Brass & copper recharge pads on the workshop floor
       var padW = Math.max(54, Math.min(78, this.worldW * 0.08));
@@ -110,6 +129,12 @@
       }
     }
 
+    configureLevel(levelNum) {
+      this.currentLevel = levelNum || 1;
+      this.resize(this.worldW, this.worldH);
+      this.reset();
+    }
+
     reset() {
       var floorY = this.worldH - 18;
       this.x = clamp(this.worldW * 0.22, 16, this.worldW - this.w - 16);
@@ -118,6 +143,7 @@
       this.vy = 0;
       this.facing = 1;
       this.onGround = true;
+      this.exitReached = false;
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
       this.walkCycle = 0;
@@ -178,7 +204,8 @@
       if (this.jumpBuffer > 0 && this.coyoteTimer > 0) {
         this.vy = -this.jumpSpeed;
         this.onGround = false;
-        this.coyoteTimer = 0;
+        this.exitReached = false;
+      this.coyoteTimer = 0;
         this.jumpBuffer = 0;
       }
 
@@ -329,6 +356,16 @@
             this.dashEnergy = Math.min(100, this.dashEnergy + 42 * dt);
           }
           break;
+        }
+      }
+
+      // Check clean Exit Arch
+      if (this.exitDoor && !this.exitReached) {
+        var ex = this.exitDoor;
+        var px = this.x + this.w * 0.5;
+        var py = this.y + this.h * 0.5;
+        if (px >= ex.x && px <= ex.x + ex.w && py >= ex.y && py <= ex.y + ex.h) {
+          this.exitReached = true;
         }
       }
 

@@ -544,9 +544,12 @@
         driftFreq: isTitleDemo ? 0 : cfg.driftFreq,
         startStrobe: cfg.startStrobe
       });
+      this.player.configureLevel(cfg.hour);
       this.el.strobeSlider.value = String(this.strobe.strobeHz);
       this.el.slotCountVal.textContent = String(cfg.slots);
-      this.el.targetHintText.textContent = cfg.hint;
+      this.el.targetHintText.textContent = cfg.hour === 1
+        ? "Attic Threshold: Freeze 2 gear nodes, cross to EXIT or press F!"
+        : cfg.hint;
       this.el.harmonicHint.textContent = cfg.driftAmp > 0 ? "Swaying RPM" : "Lock: 1× Clean";
     }
 
@@ -696,7 +699,7 @@
         || (this.state === "paused" && this.prevPlayState === "lab");
       this.el.modeBadge.textContent = isLab
         ? "Optical Lab Sandbox"
-        : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour);
+        : (this.hour === 1 ? "Attic Threshold · Hour I" : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour));
 
       this.el.scoreVal.textContent = String(this.score);
       var mult = Math.min(4, 1 + Math.floor(Math.max(0, this.streak - 1) / 2) * 0.5);
@@ -759,6 +762,18 @@
       var fastFall = Boolean(this.keys.ArrowDown || this.keys.KeyS);
       var strobeActive = this.lightMode !== "steady";
       this.player.update(dt, moveDir, sprint, fastFall, strobeActive);
+      if (this.state === "playing" && this.player.exitReached) {
+        this.player.exitReached = false;
+        this.renderer.triggerChimeEffect(true);
+        this.audio.playChime(true);
+        this.audio.playCuckoo(1);
+        this.hoursChimed++;
+        this.score += 500 + Math.round(this.timeLeft * 5);
+        this.state = "chiming";
+        this.chimeTimer = 0;
+        this.chimeAdvancePending = true;
+        this.showCallout("Attic Exit Cleared! +500", "good");
+      }
 
       // Keyboard strobe tuning ([ / ])
       if (this.keys.BracketLeft) {

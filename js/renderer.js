@@ -264,12 +264,13 @@
       // 10. Interactive right-side brass chime pull-chain
       this._drawPullChain(ctx, state.isReady);
 
-      // 11. Brass & copper workshop platforms, moving lifts, obstacles, recharge pads, gears + player
+      // 11. Brass & copper workshop platforms, moving lifts, obstacles, recharge pads, exit, gears + player
       if (state.player) {
         this._drawPlatforms(ctx, state.player.platforms);
         this._drawPlatforms(ctx, state.player.lifts);
         this._drawObstacles(ctx, state.player.obstacles);
         this._drawRechargePads(ctx, state.player.rechargePads, state.player.activePad);
+        this._drawExitDoor(ctx, state.player.exitDoor);
         this._drawCrossingGears(ctx, state.player.gears, state.player.gearsFrozen, state.strobe.lampPulse);
         this._drawPlayer(ctx, state.player);
       }
@@ -1046,6 +1047,24 @@
       ctx.font = "700 10px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("PULL", x, ringY + 26);
+      ctx.restore();
+    }
+
+    _drawExitDoor(ctx, door) {
+      if (!door) return;
+      ctx.save();
+      ctx.fillStyle = "#162a24";
+      ctx.strokeStyle = "#5ee39a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      this._roundRectPath(ctx, door.x, door.y, door.w, door.h, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#5ee39a";
+      ctx.font = "700 9px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("EXIT", door.x + door.w * 0.5, door.y - 5);
       ctx.restore();
     }
 
