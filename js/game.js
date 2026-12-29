@@ -135,6 +135,7 @@
         progPlayerName: document.getElementById("progPlayerName"),
         levelSelectRow: document.getElementById("levelSelectRow"),
         progressOverlay: document.getElementById("progressOverlay"),
+        scoreboardOverlay: document.getElementById("scoreboardOverlay"),
         settingsOverlay: document.getElementById("settingsOverlay"),
         exitOverlay: document.getElementById("exitOverlay"),
         pauseOverlay: document.getElementById("pauseOverlay"),
@@ -143,10 +144,12 @@
 
         btnStartGame: document.getElementById("btnStartGame"),
         btnOpenProgress: document.getElementById("btnOpenProgress"),
+        btnOpenScoreboard: document.getElementById("btnOpenScoreboard"),
         btnOpenSettings: document.getElementById("btnOpenSettings"),
         btnStartLab: document.getElementById("btnStartLab"),
         btnExitGame: document.getElementById("btnExitGame"),
         btnProgressBack: document.getElementById("btnProgressBack"),
+        btnScoreboardBack: document.getElementById("btnScoreboardBack"),
         btnSettingsBack: document.getElementById("btnSettingsBack"),
         btnSettingMute: document.getElementById("btnSettingMute"),
         btnSettingLight: document.getElementById("btnSettingLight"),
@@ -158,6 +161,12 @@
         progTotalChimes: document.getElementById("progTotalChimes"),
         progHourBadges: document.getElementById("progHourBadges"),
         progAchievements: document.getElementById("progAchievements"),
+        sbPlayerName: document.getElementById("sbPlayerName"),
+        sbTotalScore: document.getElementById("sbTotalScore"),
+        sbCompletedLevels: document.getElementById("sbCompletedLevels"),
+        sbTotalStars: document.getElementById("sbTotalStars"),
+        sbAchCount: document.getElementById("sbAchCount"),
+        sbAchList: document.getElementById("sbAchList"),
         btnResume: document.getElementById("btnResume"),
         btnRestartPause: document.getElementById("btnRestartPause"),
         btnMenuPause: document.getElementById("btnMenuPause"),
@@ -223,6 +232,12 @@
         self._renderProgressOverlay();
         self._updateOverlays();
       });
+      this.el.btnOpenScoreboard.addEventListener("click", function () {
+        self.audio.unlock();
+        self.state = "scoreboard";
+        self._renderScoreboardOverlay();
+        self._updateOverlays();
+      });
       this.el.btnOpenSettings.addEventListener("click", function () {
         self.audio.unlock();
         self.state = "settings";
@@ -240,6 +255,10 @@
         try { global.close(); } catch (err) {}
       });
       this.el.btnProgressBack.addEventListener("click", function () {
+        self.state = "title";
+        self._updateOverlays();
+      });
+      this.el.btnScoreboardBack.addEventListener("click", function () {
         self.state = "title";
         self._updateOverlays();
       });
@@ -747,6 +766,36 @@
       this.el.progAchievements.innerHTML = achHtml;
     }
 
+    _renderScoreboardOverlay() {
+      var pName = this.progress.playerName || "Apprentice";
+      this.el.sbPlayerName.textContent = "Clockmaker: " + pName;
+      this.el.sbTotalScore.textContent = String(this.progress.bestScore);
+      var completed = Math.min(5, this.progress.maxHour || 0);
+      this.el.sbCompletedLevels.textContent = completed + " / 5";
+
+      var totalStars = 0;
+      for (var lv = 1; lv <= 5; lv++) {
+        totalStars += (this.progress.levelStars[lv] || 0);
+      }
+      this.el.sbTotalStars.textContent = totalStars + " ★";
+
+      var defs = [
+        { key: "firstLock", title: "⚙ First Freeze" },
+        { key: "perfectChime", title: "✦ Master Tuner" },
+        { key: "speedRunner", title: "★ Swift Clockmaker" },
+        { key: "allLevels", title: "♛ Grand Horologist" }
+      ];
+      var unlockedCount = 0;
+      var html = "";
+      for (var i = 0; i < defs.length; i++) {
+        var ok = Boolean(this.progress.achievements[defs[i].key]);
+        if (ok) unlockedCount++;
+        html += '<div class="ach-badge' + (ok ? ' unlocked' : '') + '">' + defs[i].title + '</div>';
+      }
+      this.el.sbAchCount.textContent = unlockedCount + " / " + defs.length;
+      this.el.sbAchList.innerHTML = html;
+    }
+
     _syncSettingsOverlay() {
       this.el.btnSettingMute.textContent = this.audio.muted ? "Sound: OFF" : "Sound: ON";
       this.el.btnSettingLight.textContent = LIGHT_LABELS[this.lightMode];
@@ -755,6 +804,7 @@
     _updateOverlays() {
       var isTitle = this.state === "title";
       var isProgress = this.state === "progress";
+      var isScoreboard = this.state === "scoreboard";
       var isSettings = this.state === "settings";
       var isExit = this.state === "exit";
       var isPause = this.state === "paused";
@@ -765,6 +815,7 @@
 
       this.el.titleOverlay.classList.toggle("active", isTitle);
       this.el.progressOverlay.classList.toggle("active", isProgress);
+      this.el.scoreboardOverlay.classList.toggle("active", isScoreboard);
       this.el.settingsOverlay.classList.toggle("active", isSettings);
       this.el.exitOverlay.classList.toggle("active", isExit);
       this.el.pauseOverlay.classList.toggle("active", isPause);

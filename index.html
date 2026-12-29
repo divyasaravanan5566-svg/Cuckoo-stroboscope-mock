@@ -108,6 +108,7 @@
         <div class="overlay-buttons main-menu-grid">
           <button id="btnStartGame" class="btn-brass btn-primary" type="button">Play</button>
           <button id="btnOpenProgress" class="btn-brass btn-secondary" type="button">Progress</button>
+          <button id="btnOpenScoreboard" class="btn-brass btn-secondary" type="button">Scoreboard</button>
           <button id="btnOpenSettings" class="btn-brass btn-secondary" type="button">Settings</button>
           <button id="btnStartLab" class="btn-brass btn-secondary" type="button">Lab Sandbox</button>
           <button id="btnExitGame" class="btn-brass btn-danger" type="button">Exit</button>
@@ -147,6 +148,38 @@
 
         <div class="overlay-buttons">
           <button id="btnProgressBack" class="btn-brass btn-primary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Scoreboard Overlay -->
+      <section id="scoreboardOverlay" class="overlay-card" aria-labelledby="scoreboardHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ★ ──── ❖</div>
+        <h2 id="scoreboardHeading" class="overlay-title">Clockmaker Scoreboard</h2>
+        <p id="sbPlayerName" class="profile-badge">Clockmaker: Apprentice</p>
+
+        <div class="end-summary">
+          <div class="summary-cell">
+            <span class="stat-label">Total Score</span>
+            <strong id="sbTotalScore">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Completed Levels</span>
+            <strong id="sbCompletedLevels">0 / 5</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Total Stars</span>
+            <strong id="sbTotalStars">0 ★</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Achievements</span>
+            <strong id="sbAchCount">0 / 4</strong>
+          </div>
+        </div>
+
+        <div id="sbAchList" class="achievements-grid" aria-label="Scoreboard achievements"></div>
+
+        <div class="overlay-buttons">
+          <button id="btnScoreboardBack" class="btn-brass btn-primary" type="button">Back to Menu</button>
         </div>
       </section>
 
