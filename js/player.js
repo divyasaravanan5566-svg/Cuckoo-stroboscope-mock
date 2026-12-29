@@ -65,8 +65,8 @@
       this.worldH = Math.max(240, h);
       var floorY = this.worldH - 18;
 
-      // Build solid floor sections with a central gap + elevated catwalks
-      var gapW = Math.max(110, this.worldW * 0.16);
+      // Build solid floor sections with a friendly central gap + elevated catwalks
+      var gapW = Math.max(84, this.worldW * 0.12);
       var leftFloorW = (this.worldW - gapW) * 0.5;
       var rightFloorX = leftFloorW + gapW;
 
@@ -87,12 +87,12 @@
 
       // Moving brass lifts & horizontal shuttles for easy climbing & gap crossing
       this.lifts = [
-        { baseX: leftFloorW - 44, baseY: floorY - 64, x: leftFloorW - 44, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: 0 },
-        { baseX: rightFloorX - 24, baseY: floorY - 64, x: rightFloorX - 24, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: Math.PI }
+        { baseX: leftFloorW - 48, baseY: floorY - 64, x: leftFloorW - 48, y: floorY - 64, w: 84, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.35, phase: 0 },
+        { baseX: rightFloorX - 36, baseY: floorY - 64, x: rightFloorX - 36, y: floorY - 64, w: 84, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.35, phase: Math.PI }
       ];
       if (this.currentLevel >= 2) {
         this.lifts.push(
-          { baseX: this.worldW * 0.50 - 34, baseY: floorY - 122, x: this.worldW * 0.50 - 34, y: floorY - 122, w: 68, h: 11, dx: 0, dy: 0, ampX: Math.min(72, this.worldW * 0.08), ampY: 0, speed: 1.4, phase: 0 }
+          { baseX: this.worldW * 0.50 - 42, baseY: floorY - 122, x: this.worldW * 0.50 - 42, y: floorY - 122, w: 84, h: 11, dx: 0, dy: 0, ampX: Math.min(72, this.worldW * 0.08), ampY: 0, speed: 1.25, phase: 0 }
         );
       }
 

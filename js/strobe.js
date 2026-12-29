@@ -206,13 +206,13 @@
       var superErr = Math.abs(this.strobeHz - this.slotHz * 2.0);
       var superRel = superErr / Math.max(0.5, this.slotHz * 2.0);
 
-      if (fundRel < 0.032) {
+      if (fundRel < 0.052) {
         this.harmonicType = "fundamental";
-        this.lockQuality = clamp(1 - fundRel / 0.032, 0.55, 1);
-        this.syncLabel = fundRel < 0.014 ? "LOCKED 1×" : "STEADY 1×";
-      } else if (fundRel < 0.085) {
+        this.lockQuality = clamp(1 - fundRel / 0.052, 0.55, 1);
+        this.syncLabel = fundRel < 0.022 ? "LOCKED 1×" : "STEADY 1×";
+      } else if (fundRel < 0.105) {
         this.harmonicType = "near";
-        this.lockQuality = clamp(1 - fundRel / 0.14, 0.25, 0.55);
+        this.lockQuality = clamp(1 - fundRel / 0.15, 0.25, 0.55);
         this.syncLabel = "ALMOST";
       } else if (subRel < 0.045) {
         this.harmonicType = "sub";
@@ -256,7 +256,7 @@
       if (this.harmonicType === "super") {
         return { ok: false, reason: "2× Double exposure! Halve your strobe Hz.", score: 0, tier: "harmonic" };
       }
-      if (fundRel > 0.085) {
+      if (fundRel > 0.11) {
         var dir = this.strobeHz < this.slotHz ? "Raise" : "Lower";
         return { ok: false, reason: "Still drifting — " + dir + " strobe Hz to freeze!", score: 0, tier: "drift" };
       }
