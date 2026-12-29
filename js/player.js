@@ -40,6 +40,12 @@
       this.gears = [];
       this.gearsFrozen = false;
       this.gearHitCooldown = 0;
+
+      // Energy & Recharge Pads
+      this.dashEnergy = 100;
+      this.strobeEnergy = 100;
+      this.rechargePads = [];
+      this.activePad = null; // "strobe" | "dash" | null
     }
 
     resize(w, h) {
@@ -68,6 +74,13 @@
         { x: this.worldW * 0.38, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.4 },
         { x: this.worldW * 0.50, y: floorY - gearR * 1.15 + 2, r: gearR * 1.1, teeth: 12, angle: 0.4, speed: -3.8 },
         { x: this.worldW * 0.62, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.8, speed: 3.4 }
+      ];
+
+      // Brass & copper recharge pads on the workshop floor
+      var padW = Math.max(54, Math.min(78, this.worldW * 0.08));
+      this.rechargePads = [
+        { type: "strobe", x: Math.max(16, this.worldW * 0.08), y: floorY - 7, w: padW, h: 7, label: "STROBE" },
+        { type: "dash", x: this.worldW - Math.max(16, this.worldW * 0.08) - padW, y: floorY - 7, w: padW, h: 7, label: "DASH" }
       ];
 
       // Keep player inside new bounds without falling through floor
@@ -100,9 +113,22 @@
       }
     }
 
-    update(dt, moveDir, isSprinting, isFastFall) {
+    update(dt, moveDir, isSprinting, isFastFall, strobeActive) {
       var dir = clamp(moveDir || 0, -1, 1);
-      var mult = isSprinting ? this.sprintMult : 1;
+      var canSprint = Boolean(isSprinting && dir !== 0 && this.dashEnergy > 0.5);
+      var mult = canSprint ? this.sprintMult : 1;
+
+      if (canSprint) {
+        this.dashEnergy = Math.max(0, this.dashEnergy - 28 * dt);
+      } else {
+        this.dashEnergy = Math.min(100, this.dashEnergy + 4 * dt);
+      }
+
+      if (strobeActive) {
+        this.strobeEnergy = Math.max(0, this.strobeEnergy - 5.5 * dt);
+      } else {
+        this.strobeEnergy = Math.min(100, this.strobeEnergy + 4 * dt);
+      }
 
       // Smooth horizontal acceleration & deceleration
       if (dir !== 0) {
@@ -211,6 +237,23 @@
             this.onGround = false;
             break;
           }
+        }
+      }
+
+      // Check recharge pads on floor
+      this.activePad = null;
+      var footY = this.y + this.h;
+      var centerX = this.x + this.w * 0.5;
+      for (var pi = 0; pi < this.rechargePads.length; pi++) {
+        var pad = this.rechargePads[pi];
+        if (centerX >= pad.x && centerX <= pad.x + pad.w && Math.abs(footY - (pad.y + 7)) <= 10) {
+          this.activePad = pad.type;
+          if (pad.type === "strobe") {
+            this.strobeEnergy = Math.min(100, this.strobeEnergy + 38 * dt);
+          } else if (pad.type === "dash") {
+            this.dashEnergy = Math.min(100, this.dashEnergy + 42 * dt);
+          }
+          break;
         }
       }
 

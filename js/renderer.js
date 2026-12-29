@@ -264,9 +264,10 @@
       // 10. Interactive right-side brass chime pull-chain
       this._drawPullChain(ctx, state.isReady);
 
-      // 11. Brass & copper workshop platforms, flashing/frozen gears + Steampunk Clockmaker player
+      // 11. Brass & copper workshop platforms, recharge pads, flashing/frozen gears + player
       if (state.player) {
         this._drawPlatforms(ctx, state.player.platforms);
+        this._drawRechargePads(ctx, state.player.rechargePads, state.player.activePad);
         this._drawCrossingGears(ctx, state.player.gears, state.player.gearsFrozen, state.strobe.lampPulse);
         this._drawPlayer(ctx, state.player);
       }
@@ -1043,6 +1044,32 @@
       ctx.font = "700 10px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("PULL", x, ringY + 26);
+      ctx.restore();
+    }
+
+    _drawRechargePads(ctx, pads, activePad) {
+      if (!pads || !pads.length) return;
+      ctx.save();
+      for (var i = 0; i < pads.length; i++) {
+        var pad = pads[i];
+        var isStrobe = pad.type === "strobe";
+        var isActive = activePad === pad.type;
+        var glowColor = isStrobe ? "#ffb84d" : "#5ee39a";
+
+        ctx.fillStyle = isStrobe ? "#6e3d18" : "#1d4a3a";
+        ctx.beginPath();
+        this._roundRectPath(ctx, pad.x, pad.y, pad.w, pad.h, 3);
+        ctx.fill();
+
+        ctx.fillStyle = glowColor;
+        ctx.globalAlpha = isActive ? 0.95 : 0.65;
+        ctx.fillRect(pad.x + 4, pad.y, pad.w - 8, 2.5);
+
+        ctx.globalAlpha = isActive ? 1 : 0.8;
+        ctx.font = "700 9px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(pad.label, pad.x + pad.w * 0.5, pad.y - 5);
+      }
       ctx.restore();
     }
 

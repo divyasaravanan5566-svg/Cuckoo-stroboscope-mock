@@ -110,6 +110,10 @@
         livesVal: document.getElementById("livesVal"),
         timerVal: document.getElementById("timerVal"),
         timerPill: document.querySelector(".stat-pill-timer"),
+        strobeBatteryFill: document.getElementById("strobeBatteryFill"),
+        strobeBatteryVal: document.getElementById("strobeBatteryVal"),
+        dashBatteryFill: document.getElementById("dashBatteryFill"),
+        dashBatteryVal: document.getElementById("dashBatteryVal"),
 
         btnModeSwitch: document.getElementById("btnModeSwitch"),
         btnLightMode: document.getElementById("btnLightMode"),
@@ -702,6 +706,17 @@
       this.el.timerVal.textContent = Math.ceil(this.timeLeft) + "s";
       this.el.timerPill.classList.toggle("low", this.state === "playing" && this.timeLeft <= 12);
 
+      // Battery gauges
+      var sPct = Math.round(this.player.strobeEnergy);
+      var dPct = Math.round(this.player.dashEnergy);
+      this.el.strobeBatteryFill.style.width = sPct + "%";
+      this.el.strobeBatteryVal.textContent = sPct + "%";
+      this.el.strobeBatteryFill.parentElement.parentElement.classList.toggle("low", sPct < 25);
+
+      this.el.dashBatteryFill.style.width = dPct + "%";
+      this.el.dashBatteryVal.textContent = dPct + "%";
+      this.el.dashBatteryFill.parentElement.parentElement.classList.toggle("low", dPct < 25);
+
       // Strobe frequency readouts
       this.el.strobeHzReadout.textContent = this.strobe.strobeHz.toFixed(2) + " Hz";
       this.el.rpmEquivReadout.textContent = "(" + Math.round(this.strobe.strobeHz * 60) + " FPM)";
@@ -737,12 +752,13 @@
       var changed = false;
 
       // Player movement (Arrows / WASD + Shift sprint + Space/W/Up jump)
-      this.player.gearsFrozen = (this.strobe.harmonicType === "fundamental");
+      this.player.gearsFrozen = (this.strobe.harmonicType === "fundamental") && this.player.strobeEnergy > 0.5;
       var moveDir = 0;
       if (this.keys.ArrowLeft || this.keys.KeyA) moveDir -= 1;
       if (this.keys.ArrowRight || this.keys.KeyD) moveDir += 1;
       var fastFall = Boolean(this.keys.ArrowDown || this.keys.KeyS);
-      this.player.update(dt, moveDir, sprint, fastFall);
+      var strobeActive = this.lightMode !== "steady";
+      this.player.update(dt, moveDir, sprint, fastFall, strobeActive);
 
       // Keyboard strobe tuning ([ / ])
       if (this.keys.BracketLeft) {

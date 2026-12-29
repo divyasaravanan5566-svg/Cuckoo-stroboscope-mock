@@ -142,6 +142,45 @@ html, body {
   animation: pulseWarn 0.9s ease-in-out infinite alternate;
 }
 
+.stat-pill-battery {
+  min-width: 82px;
+  gap: 2px;
+}
+
+.battery-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(201, 151, 70, 0.35);
+  overflow: hidden;
+}
+
+.battery-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.08s linear, background-color 0.15s ease;
+}
+
+.strobe-fill {
+  background: linear-gradient(90deg, #e68a53, #ffb84d);
+}
+
+.dash-fill {
+  background: linear-gradient(90deg, #3bb882, #5ee39a);
+}
+
+.stat-pill-battery.low .battery-fill {
+  background: var(--coral);
+}
+
+.battery-pct {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--cream);
+  line-height: 1;
+}
+
 @keyframes pulseWarn {
   from { opacity: 0.65; }
   to { opacity: 1; }
