@@ -37,6 +37,9 @@
       this.worldW = 960;
       this.worldH = 520;
       this.platforms = [];
+      this.gears = [];
+      this.gearsFrozen = false;
+      this.gearHitCooldown = 0;
     }
 
     resize(w, h) {
@@ -57,6 +60,14 @@
         { x: Math.max(24, this.worldW * 0.14), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false },
         // Upper brass observation ledge (right)
         { x: this.worldW - Math.max(24, this.worldW * 0.14) - Math.min(130, this.worldW * 0.18), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
+      ];
+
+      // Flashing stroboscope gears along the workshop crossing
+      var gearR = Math.max(22, Math.min(34, this.worldW * 0.036));
+      this.gears = [
+        { x: this.worldW * 0.38, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.4 },
+        { x: this.worldW * 0.50, y: floorY - gearR * 1.15 + 2, r: gearR * 1.1, teeth: 12, angle: 0.4, speed: -3.8 },
+        { x: this.worldW * 0.62, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.8, speed: 3.4 }
       ];
 
       // Keep player inside new bounds without falling through floor
@@ -139,6 +150,18 @@
         if (this.vx > 0) this.vx = 0;
       }
 
+      if (this.gearHitCooldown > 0) {
+        this.gearHitCooldown = Math.max(0, this.gearHitCooldown - dt);
+      }
+
+      // Update flashing gears (freeze when strobe is locked!)
+      for (var gIdx = 0; gIdx < this.gears.length; gIdx++) {
+        var gObj = this.gears[gIdx];
+        if (!this.gearsFrozen) {
+          gObj.angle += gObj.speed * dt;
+        }
+      }
+
       // Swept vertical move & proper platform landing (prevents tunneling)
       var prevBottom = this.y + this.h;
       this.y += this.vy * dt;
@@ -153,6 +176,39 @@
             this.y = p.y - this.h;
             this.vy = 0;
             this.onGround = true;
+            break;
+          }
+        }
+        // When gears are frozen, they act as safe solid stepping bridges!
+        if (!this.onGround && this.gearsFrozen) {
+          for (var gi = 0; gi < this.gears.length; gi++) {
+            var gr = this.gears[gi];
+            var topY = gr.y - gr.r * 0.85;
+            var overlapG = (this.x + this.w - 4) > (gr.x - gr.r * 0.85) && (this.x + 4) < (gr.x + gr.r * 0.85);
+            if (overlapG && prevBottom <= topY + 6 && nextBottom >= topY) {
+              this.y = topY - this.h;
+              this.vy = 0;
+              this.onGround = true;
+              break;
+            }
+          }
+        }
+      }
+
+      // If gears are spinning (not frozen), touching one knocks player back safely
+      if (!this.gearsFrozen && this.gearHitCooldown <= 0) {
+        var pcx = this.x + this.w * 0.5;
+        var pcy = this.y + this.h * 0.55;
+        for (var hi = 0; hi < this.gears.length; hi++) {
+          var hg = this.gears[hi];
+          var dx = pcx - hg.x;
+          var dy = pcy - hg.y;
+          var hitR = hg.r * 0.85 + 10;
+          if (dx * dx + dy * dy < hitR * hitR) {
+            this.gearHitCooldown = 0.55;
+            this.vx = (dx >= 0 ? 1 : -1) * 260;
+            this.vy = -280;
+            this.onGround = false;
             break;
           }
         }

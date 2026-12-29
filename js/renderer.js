@@ -264,9 +264,10 @@
       // 10. Interactive right-side brass chime pull-chain
       this._drawPullChain(ctx, state.isReady);
 
-      // 11. Brass & copper workshop platforms + Steampunk Clockmaker player
+      // 11. Brass & copper workshop platforms, flashing/frozen gears + Steampunk Clockmaker player
       if (state.player) {
         this._drawPlatforms(ctx, state.player.platforms);
+        this._drawCrossingGears(ctx, state.player.gears, state.player.gearsFrozen, state.strobe.lampPulse);
         this._drawPlayer(ctx, state.player);
       }
 
@@ -1042,6 +1043,38 @@
       ctx.font = "700 10px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("PULL", x, ringY + 26);
+      ctx.restore();
+    }
+
+    _drawCrossingGears(ctx, gears, frozen, lampPulse) {
+      if (!gears || !gears.length) return;
+      ctx.save();
+      for (var i = 0; i < gears.length; i++) {
+        var g = gears[i];
+        var color = frozen
+          ? "#3b7a5e"
+          : (lampPulse > 0.5 ? "#c85b32" : "#7c3920");
+        this._drawGear(ctx, g.x, g.y, g.r, g.teeth, g.angle, color);
+
+        // Center hub jewel & status rim
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r * 0.24, 0, TWO_PI);
+        ctx.fillStyle = frozen ? "#5ee39a" : (lampPulse > 0.5 ? "#ffb84d" : "#ff7b6b");
+        ctx.fill();
+        ctx.strokeStyle = "#1c120a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Subtle safe-bridge top highlight when frozen
+        if (frozen) {
+          ctx.strokeStyle = "rgba(94, 227, 154, 0.75)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(g.x - g.r * 0.85, g.y - g.r * 0.85);
+          ctx.lineTo(g.x + g.r * 0.85, g.y - g.r * 0.85);
+          ctx.stroke();
+        }
+      }
       ctx.restore();
     }
 

@@ -737,6 +737,7 @@
       var changed = false;
 
       // Player movement (Arrows / WASD + Shift sprint + Space/W/Up jump)
+      this.player.gearsFrozen = (this.strobe.harmonicType === "fundamental");
       var moveDir = 0;
       if (this.keys.ArrowLeft || this.keys.KeyA) moveDir -= 1;
       if (this.keys.ArrowRight || this.keys.KeyD) moveDir += 1;
