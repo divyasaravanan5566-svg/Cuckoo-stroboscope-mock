@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cuckoo Stroboscope</title>
+  <meta name="description" content="Tune an antique brass stroboscope lamp to freeze a spinning cuckoo clock escapement, align the golden bird with the arch gate, and pull the chime chain.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Compact Workshop HUD -->
+    <header class="hud-bar" aria-label="Game status and controls">
+      <div class="hud-brand">
+        <span class="brand-emblem" aria-hidden="true">✦</span>
+        <div>
+          <h1 class="brand-title">Cuckoo Stroboscope</h1>
+          <span id="modeBadge" class="mode-badge">Clockwork · Hour I</span>
+        </div>
+      </div>
+
+      <div class="hud-stats" id="hudStats">
+        <div class="stat-pill" title="Score">
+          <span class="stat-label">Score</span>
+          <span id="scoreVal" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill" title="Chime streak combo">
+          <span class="stat-label">Streak</span>
+          <span id="streakVal" class="stat-value">×1</span>
+        </div>
+        <div class="stat-pill" title="Remaining chimes">
+          <span class="stat-label">Spring</span>
+          <span id="livesVal" class="stat-value lives-dots" aria-label="3 attempts left">●●●</span>
+        </div>
+        <div class="stat-pill stat-pill-timer" title="Mainspring tension timer">
+          <span class="stat-label">Tension</span>
+          <span id="timerVal" class="stat-value">60s</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnModeSwitch" class="icon-btn" type="button" title="Switch between Clockwork Game and Lab Sandbox">
+          Lab
+        </button>
+        <button id="btnLightMode" class="icon-btn" type="button" title="Cycle lamp mode: Strobe / Split / Steady (L)">
+          Strobe
+        </button>
+        <button id="btnMute" class="icon-btn icon-only" type="button" aria-label="Toggle sound" title="Toggle sound (M)">
+          <span id="muteIcon">♪</span>
+        </button>
+        <button id="btnPause" class="icon-btn icon-only" type="button" aria-label="Pause game" title="Pause (P)">
+          ❚❚
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2D Canvas Stage -->
+    <main class="stage-wrap">
+      <canvas id="gameCanvas" aria-label="Cuckoo Stroboscope 2D game canvas"></canvas>
+
+      <!-- Subtle On-Stage Floating Callout -->
+      <div id="calloutBanner" class="callout-banner" aria-live="polite"></div>
+
+      <!-- Title Overlay -->
+      <section id="titleOverlay" class="overlay-card active" aria-labelledby="titleHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ☼ ──── ❖</div>
+        <h2 id="titleHeading" class="overlay-title">Cuckoo Stroboscope</h2>
+        <p class="overlay-sub">
+          Tune the brass stroboscope lamp until the spinning clockwork appears frozen in warm amber light.
+          Align the <strong>Golden Cuckoo</strong> inside the arch gate, then pull the chime chain.
+        </p>
+
+        <div class="overlay-tips">
+          <div class="tip-chip"><kbd>←</kbd><kbd>→</kbd> or Drag Dial — Tune Strobe Hz</div>
+          <div class="tip-chip"><kbd>Shift</kbd> — Fine 0.05 Hz</div>
+          <div class="tip-chip"><kbd>Q</kbd><kbd>E</kbd> — Nudge Phase</div>
+          <div class="tip-chip"><kbd>Space</kbd> — Chime Cuckoo</div>
+        </div>
+
+        <div class="pse-note">
+          Uses gentle amber phosphor-ghost persistence (no harsh full-screen white flashes). Toggle <strong>Steady</strong> or <strong>Split</strong> light anytime.
+        </div>
+
+        <div class="overlay-buttons">
+          <button id="btnStartGame" class="btn-brass btn-primary" type="button">Begin Clockwork</button>
+          <button id="btnStartLab" class="btn-brass btn-secondary" type="button">Open Lab Sandbox</button>
+        </div>
+
+        <p id="highScoreLine" class="high-score-line">Best Score: 0</p>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseOverlay" class="overlay-card" aria-labelledby="pauseHeading">
+        <h2 id="pauseHeading" class="overlay-title">Workshop Paused</h2>
+        <p class="overlay-sub">Escapement held steady. Catch your breath and inspect the brasswork.</p>
+        <div class="overlay-buttons">
+          <button id="btnResume" class="btn-brass btn-primary" type="button">Resume</button>
+          <button id="btnRestartPause" class="btn-brass btn-secondary" type="button">Restart</button>
+          <button id="btnMenuPause" class="btn-brass btn-secondary" type="button">Title</button>
+        </div>
+      </section>
+
+      <!-- Game Over / Victory Overlay -->
+      <section id="endOverlay" class="overlay-card" aria-labelledby="endHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ♫ ──── ❖</div>
+        <h2 id="endHeading" class="overlay-title">Mainspring Unwound</h2>
+        <p id="endSubtitle" class="overlay-sub">The workshop grows quiet.</p>
+
+        <div class="end-summary">
+          <div class="summary-cell">
+            <span class="stat-label">Final Score</span>
+            <strong id="endScore">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Hours Chimed</span>
+            <strong id="endHours">0 / 12</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Best Score</span>
+            <strong id="endBest">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Best Streak</span>
+            <strong id="endStreak">0</strong>
+          </div>
+        </div>
+
+        <div class="overlay-buttons">
+          <button id="btnPlayAgain" class="btn-brass btn-primary" type="button">Wind Again</button>
+          <button id="btnEndLab" class="btn-brass btn-secondary" type="button">Lab Sandbox</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Brass Control Console -->
+    <footer class="control-deck" aria-label="Stroboscope tuning console">
+      <!-- Left: Strobe Frequency Tuning -->
+      <div class="deck-group deck-tuner">
+        <div class="deck-header">
+          <label for="strobeSlider" class="deck-label">Strobe Lamp Frequency</label>
+          <div class="readout-cluster">
+            <span id="strobeHzReadout" class="digital-readout">4.00 Hz</span>
+            <span id="rpmEquivReadout" class="sub-readout">(240 FPM)</span>
+          </div>
+        </div>
+        <div class="tuner-row">
+          <button id="btnStepDownBig" class="step-btn" type="button" title="Decrease 0.5 Hz">−0.5</button>
+          <button id="btnStepDown" class="step-btn" type="button" title="Decrease 0.05 Hz">−</button>
+          <input id="strobeSlider" class="brass-slider" type="range" min="0.5" max="12" step="0.05" value="4.0" aria-label="Strobe frequency in Hertz">
+          <button id="btnStepUp" class="step-btn" type="button" title="Increase 0.05 Hz">+</button>
+          <button id="btnStepUpBig" class="step-btn" type="button" title="Increase 0.5 Hz">+0.5</button>
+        </div>
+        <div class="resonance-meter-wrap">
+          <span class="meter-tag">Drift</span>
+          <div class="meter-track" aria-hidden="true">
+            <div class="meter-center"></div>
+            <div id="driftNeedle" class="meter-needle"></div>
+          </div>
+          <span id="syncStatus" class="sync-badge">DRIFTING</span>
+        </div>
+      </div>
+
+      <!-- Center: Primary Chime Action -->
+      <div class="deck-group deck-action">
+        <button id="btnChime" class="chime-btn" type="button" title="Release cuckoo when frozen &amp; aligned (Space)">
+          <span class="chime-btn-ring" aria-hidden="true"></span>
+          <span class="chime-btn-main">CHIME</span>
+          <span class="chime-btn-sub">SPACE</span>
+        </button>
+        <div class="phase-row">
+          <button id="btnPhaseLeft" class="mini-btn" type="button" title="Nudge disc backward (Q)">↶ Phase</button>
+          <button id="btnPhaseRight" class="mini-btn" type="button" title="Nudge disc forward (E)">Phase ↷</button>
+        </div>
+      </div>
+
+      <!-- Right: Workshop Readout / Lab Controls -->
+      <div class="deck-group deck-info" id="clockworkPanel">
+        <div class="deck-header">
+          <span class="deck-label">Escapement Intel</span>
+          <span id="harmonicHint" class="sub-readout">Lock: 1× Clean</span>
+        </div>
+        <div class="intel-grid">
+          <div class="intel-box">
+            <span class="intel-label">Slots</span>
+            <strong id="slotCountVal">6</strong>
+          </div>
+          <div class="intel-box">
+            <span class="intel-label">Light</span>
+            <strong id="lightModeVal">Strobe</strong>
+          </div>
+          <div class="intel-box">
+            <span class="intel-label">Gate</span>
+            <strong id="gateStateVal">Wait</strong>
+          </div>
+        </div>
+        <div class="target-hint-row">
+          <span id="targetHintText" class="target-hint">Freeze the wheel, align the golden bird at XII.</span>
+        </div>
+      </div>
+
+      <div class="deck-group deck-info hidden" id="labPanel">
+        <div class="deck-header">
+          <span class="deck-label">Lab Parameters</span>
+          <span id="labMatchBadge" class="sub-readout">True: — Hz</span>
+        </div>
+        <div class="lab-sliders">
+          <label class="lab-row">
+            <span>Rotor RPM</span>
+            <input id="labRpmSlider" class="brass-slider mini-slider" type="range" min="15" max="120" step="1" value="45">
+            <output id="labRpmOut">45</output>
+          </label>
+          <label class="lab-row">
+            <span>Slots</span>
+            <input id="labSlotsSlider" class="brass-slider mini-slider" type="range" min="3" max="12" step="1" value="6">
+            <output id="labSlotsOut">6</output>
+          </label>
+          <label class="lab-row">
+            <span>Trails</span>
+            <input id="labTrailSlider" class="brass-slider mini-slider" type="range" min="0" max="100" step="5" value="65">
+            <output id="labTrailOut">65%</output>
+          </label>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Ordered scripts so the game works directly from file:// and http:// -->
+  <script src="js/audio.js" defer></script>
+  <script src="js/strobe.js" defer></script>
+  <script src="js/renderer.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
