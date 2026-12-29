@@ -37,6 +37,8 @@
       this.worldW = 960;
       this.worldH = 520;
       this.platforms = [];
+      this.lifts = [];
+      this.obstacles = [];
       this.gears = [];
       this.gearsFrozen = false;
       this.gearHitCooldown = 0;
@@ -54,18 +56,36 @@
       this.worldH = Math.max(240, h);
       var floorY = this.worldH - 18;
 
-      // Build brass & copper workshop platforms
+      // Build solid floor sections with a central gap + elevated catwalks
+      var gapW = Math.max(110, this.worldW * 0.16);
+      var leftFloorW = (this.worldW - gapW) * 0.5;
+      var rightFloorX = leftFloorW + gapW;
+
       this.platforms = [
-        // Main workshop floor (solid)
-        { x: 0, y: floorY, w: this.worldW, h: 24, solid: true },
+        // Left solid workshop floor
+        { x: 0, y: floorY, w: leftFloorW, h: 24, solid: true },
+        // Right solid workshop floor
+        { x: rightFloorX, y: floorY, w: this.worldW - rightFloorX, h: 24, solid: true },
         // Left copper catwalk
-        { x: Math.max(16, this.worldW * 0.06), y: floorY - 92, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
+        { x: Math.max(16, this.worldW * 0.06), y: floorY - 88, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
         // Right copper catwalk
-        { x: this.worldW - Math.max(16, this.worldW * 0.06) - Math.min(165, this.worldW * 0.22), y: floorY - 92, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
+        { x: this.worldW - Math.max(16, this.worldW * 0.06) - Math.min(165, this.worldW * 0.22), y: floorY - 88, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
         // Upper brass observation ledge (left)
-        { x: Math.max(24, this.worldW * 0.14), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false },
+        { x: Math.max(24, this.worldW * 0.14), y: floorY - 170, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false },
         // Upper brass observation ledge (right)
-        { x: this.worldW - Math.max(24, this.worldW * 0.14) - Math.min(130, this.worldW * 0.18), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
+        { x: this.worldW - Math.max(24, this.worldW * 0.14) - Math.min(130, this.worldW * 0.18), y: floorY - 170, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
+      ];
+
+      // Moving brass lifts for easy climbing & gap crossing
+      this.lifts = [
+        { baseX: leftFloorW - 44, baseY: floorY - 64, x: leftFloorW - 44, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: 0 },
+        { baseX: rightFloorX - 24, baseY: floorY - 64, x: rightFloorX - 24, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: Math.PI }
+      ];
+
+      // Clockwork obstacles (bobbing brass steam-pistons)
+      this.obstacles = [
+        { baseX: this.worldW * 0.28, baseY: floorY - 46, x: this.worldW * 0.28, y: floorY - 46, r: 12, ampY: 22, speed: 2.2, phase: 0 },
+        { baseX: this.worldW * 0.72, baseY: floorY - 46, x: this.worldW * 0.72, y: floorY - 46, r: 12, ampY: 22, speed: 2.2, phase: Math.PI }
       ];
 
       // Flashing stroboscope gears along the workshop crossing
@@ -180,6 +200,23 @@
         this.gearHitCooldown = Math.max(0, this.gearHitCooldown - dt);
       }
 
+      // Update moving lifts & clockwork obstacles
+      for (var li = 0; li < this.lifts.length; li++) {
+        var lf = this.lifts[li];
+        lf.phase += lf.speed * dt;
+        var nextX = lf.baseX + Math.sin(lf.phase) * lf.ampX;
+        var nextY = lf.baseY + Math.sin(lf.phase) * lf.ampY;
+        lf.dx = nextX - lf.x;
+        lf.dy = nextY - lf.y;
+        lf.x = nextX;
+        lf.y = nextY;
+      }
+      for (var oi = 0; oi < this.obstacles.length; oi++) {
+        var ob = this.obstacles[oi];
+        ob.phase += ob.speed * dt;
+        ob.y = ob.baseY + Math.sin(ob.phase) * ob.ampY;
+      }
+
       // Update flashing gears (freeze when strobe is locked!)
       for (var gIdx = 0; gIdx < this.gears.length; gIdx++) {
         var gObj = this.gears[gIdx];
@@ -203,6 +240,20 @@
             this.vy = 0;
             this.onGround = true;
             break;
+          }
+        }
+        // Moving lift landing & carry
+        if (!this.onGround) {
+          for (var lfi = 0; lfi < this.lifts.length; lfi++) {
+            var lft = this.lifts[lfi];
+            var overlapL = (this.x + this.w - 4) > lft.x && (this.x + 4) < (lft.x + lft.w);
+            if (overlapL && prevBottom <= lft.y + 8 && nextBottom >= lft.y - 2) {
+              this.y = lft.y - this.h;
+              this.x = clamp(this.x + lft.dx, 8, this.worldW - this.w - 8);
+              this.vy = 0;
+              this.onGround = true;
+              break;
+            }
           }
         }
         // When gears are frozen, they act as safe solid stepping bridges!
@@ -238,6 +289,30 @@
             break;
           }
         }
+      }
+
+      // Clockwork obstacle collision (gentle knockback)
+      if (this.gearHitCooldown <= 0) {
+        var ocx = this.x + this.w * 0.5;
+        var ocy = this.y + this.h * 0.55;
+        for (var obi = 0; obi < this.obstacles.length; obi++) {
+          var obs = this.obstacles[obi];
+          var odx = ocx - obs.x;
+          var ody = ocy - obs.y;
+          var orad = obs.r + 10;
+          if (odx * odx + ody * ody < orad * orad) {
+            this.gearHitCooldown = 0.55;
+            this.vx = (odx >= 0 ? 1 : -1) * 240;
+            this.vy = -260;
+            this.onGround = false;
+            break;
+          }
+        }
+      }
+
+      // Safe respawn if player falls through the central gap
+      if (this.y > this.worldH + 24) {
+        this.reset();
       }
 
       // Check recharge pads on floor
