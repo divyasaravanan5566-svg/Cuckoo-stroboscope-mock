@@ -21,6 +21,7 @@
       this.facing = 1; // 1 right, -1 left
       this.onGround = false;
       this.exitReached = false;
+      this.activeCheckpoint = null;
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
       this.walkCycle = 0;
@@ -43,8 +44,11 @@
       this.gears = [];
       this.gearsFrozen = false;
       this.gearHitCooldown = 0;
+      this.checkpoints = [];
+      this.activeCheckpoint = null;
       this.exitDoor = null;
       this.exitReached = false;
+      this.activeCheckpoint = null;
       this.currentLevel = 1;
 
       // Energy & Recharge Pads
@@ -119,13 +123,30 @@
         ];
       }
 
-      // Clean Attic Exit Arch on the right platform
-      this.exitDoor = {
-        x: this.worldW - 64,
-        y: floorY - 54,
-        w: 36,
-        h: 54
-      };
+      // Clean Attic Exit Arch (top of tower on Level 3+, right platform on Levels 1-2)
+      if (this.currentLevel >= 3) {
+        var towerTopY = Math.max(82, floorY - 236);
+        this.platforms.push(
+          { x: this.worldW * 0.68, y: towerTopY, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
+        );
+        this.checkpoints = [
+          { x: Math.max(32, this.worldW * 0.16), y: floorY - 170, active: false }
+        ];
+        this.exitDoor = {
+          x: this.worldW * 0.68 + 40,
+          y: towerTopY - 54,
+          w: 36,
+          h: 54
+        };
+      } else {
+        this.checkpoints = [];
+        this.exitDoor = {
+          x: this.worldW - 64,
+          y: floorY - 54,
+          w: 36,
+          h: 54
+        };
+      }
 
       // Brass & copper recharge pads on the workshop floor
       var padW = Math.max(54, Math.min(78, this.worldW * 0.08));
@@ -156,6 +177,7 @@
       this.facing = 1;
       this.onGround = true;
       this.exitReached = false;
+      this.activeCheckpoint = null;
       this.coyoteTimer = 0;
       this.jumpBuffer = 0;
       this.walkCycle = 0;
@@ -217,6 +239,7 @@
         this.vy = -this.jumpSpeed;
         this.onGround = false;
         this.exitReached = false;
+      this.activeCheckpoint = null;
       this.coyoteTimer = 0;
         this.jumpBuffer = 0;
       }
@@ -349,9 +372,26 @@
         }
       }
 
-      // Safe respawn if player falls through the central gap
+      // Checkpoints activation
+      for (var cpi = 0; cpi < this.checkpoints.length; cpi++) {
+        var cp = this.checkpoints[cpi];
+        if (!cp.active && Math.abs((this.x + this.w * 0.5) - cp.x) < 28 && Math.abs((this.y + this.h) - cp.y) < 32) {
+          cp.active = true;
+          this.activeCheckpoint = cp;
+        }
+      }
+
+      // Safe respawn if player falls through the central gap (uses checkpoint if active)
       if (this.y > this.worldH + 24) {
-        this.reset();
+        if (this.activeCheckpoint) {
+          this.x = this.activeCheckpoint.x - this.w * 0.5;
+          this.y = this.activeCheckpoint.y - this.h;
+          this.vx = 0;
+          this.vy = 0;
+          this.onGround = true;
+        } else {
+          this.reset();
+        }
       }
 
       // Check recharge pads on floor

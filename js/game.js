@@ -551,7 +551,9 @@
         ? "Attic Threshold: Freeze 2 gear nodes, cross to EXIT or press F!"
         : (cfg.hour === 2
           ? "Brass Gearworks: Freeze 4 gear nodes, ride shuttles & lifts to EXIT!"
-          : cfg.hint);
+          : (cfg.hour === 3
+            ? "Clock Tower: Climb vertical platforms, hit Checkpoint, reach Tower EXIT!"
+            : cfg.hint));
       this.el.harmonicHint.textContent = cfg.driftAmp > 0 ? "Swaying RPM" : "Lock: 1× Clean";
     }
 
@@ -705,7 +707,9 @@
           ? "Attic Threshold · Hour I"
           : (this.hour === 2
             ? "Brass Gearworks · Hour II"
-            : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour)));
+            : (this.hour === 3
+              ? "Clock Tower · Hour III"
+              : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour))));
 
       this.el.scoreVal.textContent = String(this.score);
       var mult = Math.min(4, 1 + Math.floor(Math.max(0, this.streak - 1) / 2) * 0.5);

@@ -270,6 +270,7 @@
         this._drawPlatforms(ctx, state.player.lifts);
         this._drawObstacles(ctx, state.player.obstacles);
         this._drawRechargePads(ctx, state.player.rechargePads, state.player.activePad);
+        this._drawCheckpoints(ctx, state.player.checkpoints);
         this._drawExitDoor(ctx, state.player.exitDoor);
         this._drawCrossingGears(ctx, state.player.gears, state.player.gearsFrozen, state.strobe.lampPulse);
         this._drawPlayer(ctx, state.player);
@@ -1047,6 +1048,29 @@
       ctx.font = "700 10px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("PULL", x, ringY + 26);
+      ctx.restore();
+    }
+
+    _drawCheckpoints(ctx, checkpoints) {
+      if (!checkpoints || !checkpoints.length) return;
+      ctx.save();
+      for (var i = 0; i < checkpoints.length; i++) {
+        var cp = checkpoints[i];
+        ctx.strokeStyle = "#d89c4a";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y);
+        ctx.lineTo(cp.x, cp.y - 28);
+        ctx.stroke();
+
+        ctx.fillStyle = cp.active ? "#5ee39a" : "#ffb84d";
+        ctx.beginPath();
+        ctx.moveTo(cp.x, cp.y - 28);
+        ctx.lineTo(cp.x + 14, cp.y - 22);
+        ctx.lineTo(cp.x, cp.y - 16);
+        ctx.closePath();
+        ctx.fill();
+      }
       ctx.restore();
     }
 
