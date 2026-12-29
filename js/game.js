@@ -7,21 +7,33 @@
   "use strict";
 
   var HIGH_SCORE_KEY = "cuckoo_stroboscope_best_v1";
+  var PROGRESS_KEY = "cuckoo_stroboscope_progress_v1";
   var LIGHT_MODES = ["strobe", "split", "steady"];
   var LIGHT_LABELS = { strobe: "Strobe", split: "Split", steady: "Steady" };
 
-  function safeReadBest() {
+  function safeReadProgress() {
+    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0 };
     try {
-      var val = parseInt(global.localStorage.getItem(HIGH_SCORE_KEY), 10);
-      return Number.isFinite(val) && val > 0 ? val : 0;
-    } catch (e) {
-      return 0;
-    }
+      var raw = global.localStorage.getItem(PROGRESS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        return {
+          bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
+          maxHour: Number.isFinite(parsed.maxHour) ? parsed.maxHour : 0,
+          bestStreak: Number.isFinite(parsed.bestStreak) ? parsed.bestStreak : 0,
+          totalChimes: Number.isFinite(parsed.totalChimes) ? parsed.totalChimes : 0
+        };
+      }
+      var legacy = parseInt(global.localStorage.getItem(HIGH_SCORE_KEY), 10);
+      if (Number.isFinite(legacy) && legacy > 0) fallback.bestScore = legacy;
+    } catch (e) {}
+    return fallback;
   }
 
-  function safeWriteBest(score) {
+  function safeWriteProgress(prog) {
     try {
-      global.localStorage.setItem(HIGH_SCORE_KEY, String(Math.floor(score)));
+      global.localStorage.setItem(HIGH_SCORE_KEY, String(Math.floor(prog.bestScore)));
+      global.localStorage.setItem(PROGRESS_KEY, JSON.stringify(prog));
     } catch (e) {
       // Ignore storage errors (private mode / file:// restrictions)
     }
@@ -40,7 +52,8 @@
       this.lightMode = "strobe";
       this.hour = 1;
       this.score = 0;
-      this.bestScore = safeReadBest();
+      this.progress = safeReadProgress();
+      this.bestScore = this.progress.bestScore;
       this.streak = 0;
       this.bestStreak = 0;
       this.lives = 3;
@@ -104,12 +117,29 @@
         calloutBanner: document.getElementById("calloutBanner"),
 
         titleOverlay: document.getElementById("titleOverlay"),
+        progressOverlay: document.getElementById("progressOverlay"),
+        settingsOverlay: document.getElementById("settingsOverlay"),
+        exitOverlay: document.getElementById("exitOverlay"),
         pauseOverlay: document.getElementById("pauseOverlay"),
         endOverlay: document.getElementById("endOverlay"),
         highScoreLine: document.getElementById("highScoreLine"),
 
         btnStartGame: document.getElementById("btnStartGame"),
+        btnOpenProgress: document.getElementById("btnOpenProgress"),
+        btnOpenSettings: document.getElementById("btnOpenSettings"),
         btnStartLab: document.getElementById("btnStartLab"),
+        btnExitGame: document.getElementById("btnExitGame"),
+        btnProgressBack: document.getElementById("btnProgressBack"),
+        btnSettingsBack: document.getElementById("btnSettingsBack"),
+        btnSettingMute: document.getElementById("btnSettingMute"),
+        btnSettingLight: document.getElementById("btnSettingLight"),
+        btnResetProgress: document.getElementById("btnResetProgress"),
+        btnReturnMenu: document.getElementById("btnReturnMenu"),
+        progBestScore: document.getElementById("progBestScore"),
+        progMaxHour: document.getElementById("progMaxHour"),
+        progBestStreak: document.getElementById("progBestStreak"),
+        progTotalChimes: document.getElementById("progTotalChimes"),
+        progHourBadges: document.getElementById("progHourBadges"),
         btnResume: document.getElementById("btnResume"),
         btnRestartPause: document.getElementById("btnRestartPause"),
         btnMenuPause: document.getElementById("btnMenuPause"),
@@ -168,9 +198,59 @@
         self.audio.unlock();
         self.startClockwork();
       });
+      this.el.btnOpenProgress.addEventListener("click", function () {
+        self.audio.unlock();
+        self.state = "progress";
+        self._renderProgressOverlay();
+        self._updateOverlays();
+      });
+      this.el.btnOpenSettings.addEventListener("click", function () {
+        self.audio.unlock();
+        self.state = "settings";
+        self._syncSettingsOverlay();
+        self._updateOverlays();
+      });
       this.el.btnStartLab.addEventListener("click", function () {
         self.audio.unlock();
         self.enterLab();
+      });
+      this.el.btnExitGame.addEventListener("click", function () {
+        self.audio.unlock();
+        self.state = "exit";
+        self._updateOverlays();
+        try { global.close(); } catch (err) {}
+      });
+      this.el.btnProgressBack.addEventListener("click", function () {
+        self.state = "title";
+        self._updateOverlays();
+      });
+      this.el.btnSettingsBack.addEventListener("click", function () {
+        self.state = "title";
+        self._updateOverlays();
+      });
+      this.el.btnReturnMenu.addEventListener("click", function () {
+        self.state = "title";
+        self._updateOverlays();
+      });
+      this.el.btnSettingMute.addEventListener("click", function () {
+        self.audio.unlock();
+        var muted = self.audio.toggleMute();
+        self.el.muteIcon.textContent = muted ? "✕" : "♪";
+        self.el.btnMute.classList.toggle("active", muted);
+        self._syncSettingsOverlay();
+      });
+      this.el.btnSettingLight.addEventListener("click", function () {
+        self.audio.unlock();
+        self.cycleLightMode();
+        self._syncSettingsOverlay();
+      });
+      this.el.btnResetProgress.addEventListener("click", function () {
+        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0 };
+        self.bestScore = 0;
+        safeWriteProgress(self.progress);
+        self._syncUI();
+        self._updateOverlays();
+        self.showCallout("Workshop records reset.", "");
       });
       this.el.btnResume.addEventListener("click", function () {
         self.togglePause();
@@ -484,8 +564,12 @@
         this.score += gained;
         if (this.score > this.bestScore) {
           this.bestScore = this.score;
-          safeWriteBest(this.bestScore);
+          this.progress.bestScore = this.bestScore;
         }
+        if (this.hour > this.progress.maxHour) this.progress.maxHour = this.hour;
+        if (this.bestStreak > this.progress.bestStreak) this.progress.bestStreak = this.bestStreak;
+        this.progress.totalChimes++;
+        safeWriteProgress(this.progress);
 
         this.renderer.triggerChimeEffect(result.isPerfect);
         this.audio.playChime(result.isPerfect);
@@ -514,8 +598,12 @@
       this.state = isVictory ? "victory" : "gameover";
       if (this.score > this.bestScore) {
         this.bestScore = this.score;
-        safeWriteBest(this.bestScore);
+        this.progress.bestScore = this.bestScore;
       }
+      if (this.bestStreak > this.progress.bestStreak) {
+        this.progress.bestStreak = this.bestStreak;
+      }
+      safeWriteProgress(this.progress);
       if (isVictory) {
         this.audio.playVictory();
       }
@@ -538,8 +626,29 @@
       }, 2100);
     }
 
+    _renderProgressOverlay() {
+      this.el.progBestScore.textContent = String(this.progress.bestScore);
+      this.el.progMaxHour.textContent = this.progress.maxHour + " / 12";
+      this.el.progBestStreak.textContent = "×" + this.progress.bestStreak;
+      this.el.progTotalChimes.textContent = String(this.progress.totalChimes);
+      var html = "";
+      for (var h = 1; h <= 12; h++) {
+        var cleared = h <= this.progress.maxHour;
+        html += '<div class="hour-badge' + (cleared ? ' cleared' : '') + '">' + global.StrobeLevels.romanHour(h) + '</div>';
+      }
+      this.el.progHourBadges.innerHTML = html;
+    }
+
+    _syncSettingsOverlay() {
+      this.el.btnSettingMute.textContent = this.audio.muted ? "Sound: OFF" : "Sound: ON";
+      this.el.btnSettingLight.textContent = LIGHT_LABELS[this.lightMode];
+    }
+
     _updateOverlays() {
       var isTitle = this.state === "title";
+      var isProgress = this.state === "progress";
+      var isSettings = this.state === "settings";
+      var isExit = this.state === "exit";
       var isPause = this.state === "paused";
       var isEnd = this.state === "gameover" || this.state === "victory";
       var isLab = this.state === "lab"
@@ -547,6 +656,9 @@
         || (this.state === "paused" && this.prevPlayState === "lab");
 
       this.el.titleOverlay.classList.toggle("active", isTitle);
+      this.el.progressOverlay.classList.toggle("active", isProgress);
+      this.el.settingsOverlay.classList.toggle("active", isSettings);
+      this.el.exitOverlay.classList.toggle("active", isExit);
       this.el.pauseOverlay.classList.toggle("active", isPause);
       this.el.endOverlay.classList.toggle("active", isEnd);
 

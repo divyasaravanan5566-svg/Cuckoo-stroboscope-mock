@@ -374,6 +374,76 @@ kbd {
   background: rgba(70, 52, 33, 0.9);
 }
 
+.btn-danger {
+  border: 1px solid rgba(255, 123, 107, 0.55);
+  background: rgba(72, 24, 20, 0.82);
+  color: #ffb4aa;
+}
+
+.btn-danger:hover {
+  background: rgba(105, 34, 28, 0.92);
+}
+
+.btn-sm {
+  min-width: 118px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+}
+
+.main-menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.main-menu-grid #btnStartGame {
+  grid-column: 1 / -1;
+}
+
+.hour-badges {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.hour-badge {
+  padding: 5px 4px;
+  border-radius: 6px;
+  border: 1px solid rgba(201, 151, 70, 0.25);
+  background: rgba(255, 240, 200, 0.04);
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  color: var(--cream-dim);
+}
+
+.hour-badge.cleared {
+  border-color: rgba(94, 227, 154, 0.55);
+  background: rgba(94, 227, 154, 0.16);
+  color: var(--emerald);
+  font-weight: 700;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(255, 240, 200, 0.05);
+  border: 1px solid rgba(201, 151, 70, 0.24);
+  font-size: 0.88rem;
+  color: var(--cream);
+}
+
 .high-score-line {
   margin: 14px 0 0;
   font-family: var(--font-mono);

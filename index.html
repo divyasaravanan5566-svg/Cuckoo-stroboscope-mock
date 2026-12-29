@@ -81,12 +81,83 @@
           Uses gentle amber phosphor-ghost persistence (no harsh full-screen white flashes). Toggle <strong>Steady</strong> or <strong>Split</strong> light anytime.
         </div>
 
-        <div class="overlay-buttons">
-          <button id="btnStartGame" class="btn-brass btn-primary" type="button">Begin Clockwork</button>
-          <button id="btnStartLab" class="btn-brass btn-secondary" type="button">Open Lab Sandbox</button>
+        <div class="overlay-buttons main-menu-grid">
+          <button id="btnStartGame" class="btn-brass btn-primary" type="button">Play</button>
+          <button id="btnOpenProgress" class="btn-brass btn-secondary" type="button">Progress</button>
+          <button id="btnOpenSettings" class="btn-brass btn-secondary" type="button">Settings</button>
+          <button id="btnStartLab" class="btn-brass btn-secondary" type="button">Lab Sandbox</button>
+          <button id="btnExitGame" class="btn-brass btn-danger" type="button">Exit</button>
         </div>
 
         <p id="highScoreLine" class="high-score-line">Best Score: 0</p>
+      </section>
+
+      <!-- Progress Overlay -->
+      <section id="progressOverlay" class="overlay-card" aria-labelledby="progressHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ⚙ ──── ❖</div>
+        <h2 id="progressHeading" class="overlay-title">Clockmaker Progress</h2>
+        <p class="overlay-sub">Your workshop records across the 12-hour escapement.</p>
+
+        <div class="end-summary">
+          <div class="summary-cell">
+            <span class="stat-label">Best Score</span>
+            <strong id="progBestScore">0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Highest Hour</span>
+            <strong id="progMaxHour">0 / 12</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Best Streak</span>
+            <strong id="progBestStreak">×0</strong>
+          </div>
+          <div class="summary-cell">
+            <span class="stat-label">Total Chimes</span>
+            <strong id="progTotalChimes">0</strong>
+          </div>
+        </div>
+
+        <div id="progHourBadges" class="hour-badges" aria-label="Completed hours"></div>
+
+        <div class="overlay-buttons">
+          <button id="btnProgressBack" class="btn-brass btn-primary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Settings Overlay -->
+      <section id="settingsOverlay" class="overlay-card" aria-labelledby="settingsHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ⚒ ──── ❖</div>
+        <h2 id="settingsHeading" class="overlay-title">Workshop Settings</h2>
+        <p class="overlay-sub">Configure audio, stroboscope lamp mode, and saved records.</p>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <span>Clockwork Audio</span>
+            <button id="btnSettingMute" class="btn-brass btn-secondary btn-sm" type="button">Sound: ON</button>
+          </div>
+          <div class="setting-row">
+            <span>Lamp Mode</span>
+            <button id="btnSettingLight" class="btn-brass btn-secondary btn-sm" type="button">Strobe</button>
+          </div>
+          <div class="setting-row">
+            <span>Saved Progress</span>
+            <button id="btnResetProgress" class="btn-brass btn-danger btn-sm" type="button">Reset Records</button>
+          </div>
+        </div>
+
+        <div class="overlay-buttons">
+          <button id="btnSettingsBack" class="btn-brass btn-primary" type="button">Back to Menu</button>
+        </div>
+      </section>
+
+      <!-- Exit Overlay -->
+      <section id="exitOverlay" class="overlay-card" aria-labelledby="exitHeading">
+        <div class="overlay-ornament" aria-hidden="true">❖ ──── ☾ ──── ❖</div>
+        <h2 id="exitHeading" class="overlay-title">Workshop Closed</h2>
+        <p class="overlay-sub">The brass lamp is dimmed and the mainspring rests. You may close this tab or return to the workshop.</p>
+        <div class="overlay-buttons">
+          <button id="btnReturnMenu" class="btn-brass btn-primary" type="button">Return to Menu</button>
+        </div>
       </section>
 
       <!-- Pause Overlay -->
