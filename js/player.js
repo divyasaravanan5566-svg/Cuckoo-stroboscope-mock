@@ -24,14 +24,15 @@
       this.jumpBuffer = 0;
       this.walkCycle = 0;
 
-      // Tuned platformer physics
-      this.accel = 1750;
-      this.airAccel = 1150;
-      this.maxSpeed = 250;
-      this.friction = 1450;
+      // Responsive platformer physics
+      this.accel = 2400;
+      this.airAccel = 1750;
+      this.maxSpeed = 270;
+      this.sprintMult = 1.45;
+      this.friction = 1950;
       this.gravity = 1180;
-      this.maxFall = 760;
-      this.jumpSpeed = 475;
+      this.maxFall = 780;
+      this.jumpSpeed = 505;
 
       this.worldW = 960;
       this.worldH = 520;
@@ -82,17 +83,24 @@
       this.jumpBuffer = 0.12;
     }
 
-    update(dt, moveDir) {
+    cutJump() {
+      if (this.vy < -160) {
+        this.vy *= 0.58;
+      }
+    }
+
+    update(dt, moveDir, isSprinting, isFastFall) {
       var dir = clamp(moveDir || 0, -1, 1);
+      var mult = isSprinting ? this.sprintMult : 1;
 
       // Smooth horizontal acceleration & deceleration
       if (dir !== 0) {
         this.facing = dir > 0 ? 1 : -1;
-        var a = this.onGround ? this.accel : this.airAccel;
+        var a = (this.onGround ? this.accel : this.airAccel) * mult;
         this.vx += dir * a * dt;
-        this.vx = clamp(this.vx, -this.maxSpeed, this.maxSpeed);
+        this.vx = clamp(this.vx, -this.maxSpeed * mult, this.maxSpeed * mult);
       } else {
-        var decel = (this.onGround ? this.friction : this.friction * 0.45) * dt;
+        var decel = (this.onGround ? this.friction : this.friction * 0.5) * dt;
         if (Math.abs(this.vx) <= decel) {
           this.vx = 0;
         } else {
@@ -102,7 +110,7 @@
 
       // Coyote time & jump buffer
       if (this.onGround) {
-        this.coyoteTimer = 0.10;
+        this.coyoteTimer = 0.14;
       } else {
         this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
       }
@@ -117,8 +125,9 @@
         this.jumpBuffer = 0;
       }
 
-      // Gravity
-      this.vy = Math.min(this.maxFall, this.vy + this.gravity * dt);
+      // Gravity (with optional fast-fall)
+      var g = isFastFall && !this.onGround && this.vy > -60 ? this.gravity * 1.45 : this.gravity;
+      this.vy = Math.min(this.maxFall, this.vy + g * dt);
 
       // Horizontal move & world bounds
       this.x += this.vx * dt;

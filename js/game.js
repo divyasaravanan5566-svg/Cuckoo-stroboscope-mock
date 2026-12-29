@@ -369,12 +369,18 @@
         self.keys[e.code] = true;
 
         if (e.repeat) return;
-        if (e.code === "Space" || e.code === "Enter") {
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+          if (self.state === "playing" || self.state === "lab") {
+            self.player.requestJump();
+          } else if (e.code === "Space" && (self.state === "title" || self.state === "gameover" || self.state === "victory")) {
+            self.startClockwork();
+          } else if (e.code === "Space" && self.state === "paused") {
+            self.togglePause();
+          }
+        } else if (e.code === "KeyF" || e.code === "Enter") {
           if (self.state === "playing" || self.state === "lab") {
             self.attemptChime();
-          } else if (self.state === "title") {
-            self.startClockwork();
-          } else if (self.state === "gameover" || self.state === "victory") {
+          } else if (self.state === "title" || self.state === "gameover" || self.state === "victory") {
             self.startClockwork();
           } else if (self.state === "paused") {
             self.togglePause();
@@ -394,6 +400,9 @@
 
       window.addEventListener("keyup", function (e) {
         self.keys[e.code] = false;
+        if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+          self.player.cutJump();
+        }
       });
 
       // Mouse wheel tuning over canvas
@@ -723,38 +732,32 @@
 
     _handleHeldKeys(dt) {
       if (this.state !== "playing" && this.state !== "lab") return;
-      var fine = this.keys.ShiftLeft || this.keys.ShiftRight;
-      var freqSpeed = fine ? 0.45 : 2.1; // Hz/sec
+      var sprint = this.keys.ShiftLeft || this.keys.ShiftRight;
+      var freqSpeed = sprint ? 0.45 : 2.1; // Hz/sec
       var changed = false;
 
-      // Player movement (left / right + jump)
+      // Player movement (Arrows / WASD + Shift sprint + Space/W/Up jump)
       var moveDir = 0;
-      if (!fine && (this.keys.ArrowLeft || this.keys.KeyA)) moveDir -= 1;
-      if (!fine && (this.keys.ArrowRight || this.keys.KeyD)) moveDir += 1;
-      if (this.keys.ArrowUp || this.keys.KeyW) {
-        this.player.requestJump();
-      }
-      this.player.update(dt, moveDir);
+      if (this.keys.ArrowLeft || this.keys.KeyA) moveDir -= 1;
+      if (this.keys.ArrowRight || this.keys.KeyD) moveDir += 1;
+      var fastFall = Boolean(this.keys.ArrowDown || this.keys.KeyS);
+      this.player.update(dt, moveDir, sprint, fastFall);
 
-      // Keyboard strobe tuning (Shift + Left/Right or [ / ])
-      if ((fine && (this.keys.ArrowLeft || this.keys.KeyA)) || this.keys.BracketLeft) {
+      // Keyboard strobe tuning ([ / ])
+      if (this.keys.BracketLeft) {
         this.strobe.setStrobeHz(this.strobe.strobeHz - freqSpeed * dt);
         changed = true;
       }
-      if ((fine && (this.keys.ArrowRight || this.keys.KeyD)) || this.keys.BracketRight) {
+      if (this.keys.BracketRight) {
         this.strobe.setStrobeHz(this.strobe.strobeHz + freqSpeed * dt);
         changed = true;
       }
-      if (this.keys.ArrowDown) {
-        this.strobe.setStrobeHz(this.strobe.strobeHz - freqSpeed * dt);
-        changed = true;
-      }
       if (this.keys.KeyQ) {
-        this.strobe.nudgePhase(-(fine ? 0.85 : 2.2) * dt);
+        this.strobe.nudgePhase(-(sprint ? 0.85 : 2.2) * dt);
         changed = true;
       }
       if (this.keys.KeyE) {
-        this.strobe.nudgePhase((fine ? 0.85 : 2.2) * dt);
+        this.strobe.nudgePhase((sprint ? 0.85 : 2.2) * dt);
         changed = true;
       }
 
