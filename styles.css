@@ -495,6 +495,30 @@ kbd {
   font-weight: 700;
 }
 
+.achievements-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.ach-badge {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 151, 70, 0.22);
+  background: rgba(255, 240, 200, 0.04);
+  font-size: 0.72rem;
+  color: var(--cream-dim);
+  text-align: left;
+}
+
+.ach-badge.unlocked {
+  border-color: rgba(245, 212, 135, 0.6);
+  background: rgba(245, 212, 135, 0.14);
+  color: var(--brass-bright);
+  font-weight: 600;
+}
+
 .settings-list {
   display: flex;
   flex-direction: column;

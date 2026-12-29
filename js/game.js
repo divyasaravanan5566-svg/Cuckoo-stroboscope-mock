@@ -12,7 +12,7 @@
   var LIGHT_LABELS = { strobe: "Strobe", split: "Split", steady: "Steady" };
 
   function safeReadProgress() {
-    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1 };
+    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
     try {
       var raw = global.localStorage.getItem(PROGRESS_KEY);
       if (raw) {
@@ -22,7 +22,9 @@
           maxHour: Number.isFinite(parsed.maxHour) ? parsed.maxHour : 0,
           bestStreak: Number.isFinite(parsed.bestStreak) ? parsed.bestStreak : 0,
           totalChimes: Number.isFinite(parsed.totalChimes) ? parsed.totalChimes : 0,
-          unlockedLevel: Number.isFinite(parsed.unlockedLevel) ? Math.max(1, Math.min(5, parsed.unlockedLevel)) : 1
+          unlockedLevel: Number.isFinite(parsed.unlockedLevel) ? Math.max(1, Math.min(5, parsed.unlockedLevel)) : 1,
+          levelStars: parsed.levelStars && typeof parsed.levelStars === "object" ? parsed.levelStars : {},
+          achievements: parsed.achievements && typeof parsed.achievements === "object" ? parsed.achievements : {}
         };
       }
       var legacy = parseInt(global.localStorage.getItem(HIGH_SCORE_KEY), 10);
@@ -68,6 +70,7 @@
       this.chimeTimer = 0;
       this.chimeDuration = 1.65;
       this.chimeAdvancePending = false;
+      this.gearPuzzleScored = false;
 
       // Ambient tick timer
       this.tickAccum = 0;
@@ -149,6 +152,7 @@
         progBestStreak: document.getElementById("progBestStreak"),
         progTotalChimes: document.getElementById("progTotalChimes"),
         progHourBadges: document.getElementById("progHourBadges"),
+        progAchievements: document.getElementById("progAchievements"),
         btnResume: document.getElementById("btnResume"),
         btnRestartPause: document.getElementById("btnRestartPause"),
         btnMenuPause: document.getElementById("btnMenuPause"),
@@ -255,7 +259,7 @@
         self._syncSettingsOverlay();
       });
       this.el.btnResetProgress.addEventListener("click", function () {
-        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1 };
+        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
         self.bestScore = 0;
         safeWriteProgress(self.progress);
         self._syncUI();
@@ -551,6 +555,7 @@
       var cfg = global.StrobeLevels.getHourConfig(h);
       this.hour = cfg.hour;
       this.timeLeft = cfg.timer;
+      this.gearPuzzleScored = false;
       this.strobe.configure({
         baseRpm: cfg.baseRpm,
         slots: cfg.slots,
@@ -611,6 +616,8 @@
         if (this.hour < 5 && this.hour + 1 > this.progress.unlockedLevel) {
           this.progress.unlockedLevel = this.hour + 1;
         }
+        var stars = this._calcStars();
+        this._awardLevelStarsAndAchievements(this.hour, stars, result.isPerfect);
         if (this.bestStreak > this.progress.bestStreak) this.progress.bestStreak = this.bestStreak;
         this.progress.totalChimes++;
         safeWriteProgress(this.progress);
@@ -670,6 +677,20 @@
       }, 2100);
     }
 
+    _calcStars() {
+      if (this.lives >= 3 && this.timeLeft >= 25) return 3;
+      if (this.lives >= 2 && this.timeLeft >= 12) return 2;
+      return 1;
+    }
+
+    _awardLevelStarsAndAchievements(level, stars, isPerfect) {
+      var prev = this.progress.levelStars[level] || 0;
+      if (stars > prev) this.progress.levelStars[level] = stars;
+      if (isPerfect) this.progress.achievements.perfectChime = true;
+      if (stars === 3) this.progress.achievements.speedRunner = true;
+      if (this.progress.unlockedLevel >= 5) this.progress.achievements.allLevels = true;
+    }
+
     _renderProgressOverlay() {
       this.el.progBestScore.textContent = String(this.progress.bestScore);
       this.el.progMaxHour.textContent = this.progress.maxHour + " / 12";
@@ -678,9 +699,25 @@
       var html = "";
       for (var h = 1; h <= 12; h++) {
         var cleared = h <= this.progress.maxHour;
-        html += '<div class="hour-badge' + (cleared ? ' cleared' : '') + '">' + global.StrobeLevels.romanHour(h) + '</div>';
+        var st = this.progress.levelStars[h] || 0;
+        var starTxt = st > 0 ? " " + "★".repeat(st) : "";
+        html += '<div class="hour-badge' + (cleared ? ' cleared' : '') + '">' + global.StrobeLevels.romanHour(h) + starTxt + '</div>';
       }
       this.el.progHourBadges.innerHTML = html;
+
+      var defs = [
+        { key: "firstLock", title: "⚙ First Freeze", desc: "Freeze a gear puzzle" },
+        { key: "perfectChime", title: "✦ Master Tuner", desc: "Perfect freeze chime" },
+        { key: "speedRunner", title: "★ Swift Clockmaker", desc: "Earn 3★ on a level" },
+        { key: "allLevels", title: "♛ Grand Horologist", desc: "Unlock all 5 levels" }
+      ];
+      var achHtml = "";
+      for (var a = 0; a < defs.length; a++) {
+        var d = defs[a];
+        var ok = Boolean(this.progress.achievements[d.key]);
+        achHtml += '<div class="ach-badge' + (ok ? ' unlocked' : '') + '">' + d.title + '<br><small>' + d.desc + '</small></div>';
+      }
+      this.el.progAchievements.innerHTML = achHtml;
     }
 
     _syncSettingsOverlay() {
@@ -791,6 +828,17 @@
 
       // Player movement (Arrows / WASD + Shift sprint + Space/W/Up jump)
       this.player.gearsFrozen = (this.strobe.harmonicType === "fundamental") && this.player.strobeEnergy > 0.5;
+      if (this.state === "playing" && this.player.gearsFrozen && !this.gearPuzzleScored) {
+        this.gearPuzzleScored = true;
+        this.score += 150;
+        this.progress.achievements.firstLock = true;
+        if (this.score > this.bestScore) {
+          this.bestScore = this.score;
+          this.progress.bestScore = this.bestScore;
+        }
+        safeWriteProgress(this.progress);
+        this.showCallout("Gear Puzzle Frozen! +150", "good");
+      }
       var moveDir = 0;
       if (this.keys.ArrowLeft || this.keys.KeyA) moveDir -= 1;
       if (this.keys.ArrowRight || this.keys.KeyD) moveDir += 1;
@@ -812,12 +860,14 @@
         if (this.hour < 5 && this.hour + 1 > this.progress.unlockedLevel) {
           this.progress.unlockedLevel = this.hour + 1;
         }
+        var exitStars = this._calcStars();
+        this._awardLevelStarsAndAchievements(this.hour, exitStars, true);
         this.progress.totalChimes++;
         safeWriteProgress(this.progress);
         this.state = "chiming";
         this.chimeTimer = 0;
         this.chimeAdvancePending = true;
-        this.showCallout("Level " + this.hour + " Cleared! +500", "good");
+        this.showCallout("Level " + this.hour + " Cleared! " + "★".repeat(exitStars) + " +500", "good");
       }
 
       // Keyboard strobe tuning ([ / ])
