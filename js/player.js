@@ -41,6 +41,7 @@
       this.platforms = [];
       this.lifts = [];
       this.obstacles = [];
+      this.weights = [];
       this.gears = [];
       this.gearsFrozen = false;
       this.gearHitCooldown = 0;
@@ -123,6 +124,15 @@
         ];
       }
 
+      // Moving cuckoo weights on Level 4+
+      if (this.currentLevel >= 4) {
+        this.weights = [
+          { baseX: this.worldW * 0.34, baseY: floorY - 110, x: this.worldW * 0.34, y: floorY - 110, w: 18, h: 28, ampY: 48, speed: 2.1, phase: 0 },
+          { baseX: this.worldW * 0.66, baseY: floorY - 110, x: this.worldW * 0.66, y: floorY - 110, w: 18, h: 28, ampY: 48, speed: 2.1, phase: Math.PI }
+        ];
+      } else {
+        this.weights = [];
+      }
       // Clean Attic Exit Arch (top of tower on Level 3+, right platform on Levels 1-2)
       if (this.currentLevel >= 3) {
         var towerTopY = Math.max(82, floorY - 236);
@@ -278,6 +288,11 @@
         ob.phase += ob.speed * dt;
         ob.y = ob.baseY + Math.sin(ob.phase) * ob.ampY;
       }
+      for (var wi = 0; wi < this.weights.length; wi++) {
+        var wt = this.weights[wi];
+        wt.phase += wt.speed * dt;
+        wt.y = wt.baseY + Math.sin(wt.phase) * wt.ampY;
+      }
 
       // Update flashing gears (freeze when strobe is locked!)
       for (var gIdx = 0; gIdx < this.gears.length; gIdx++) {
@@ -366,6 +381,22 @@
             this.gearHitCooldown = 0.55;
             this.vx = (odx >= 0 ? 1 : -1) * 240;
             this.vy = -260;
+            this.onGround = false;
+            break;
+          }
+        }
+      }
+
+      // Moving cuckoo weight collision (gentle knockback)
+      if (this.gearHitCooldown <= 0 && this.weights.length) {
+        var wcx = this.x + this.w * 0.5;
+        var wcy = this.y + this.h * 0.5;
+        for (var wci = 0; wci < this.weights.length; wci++) {
+          var cwt = this.weights[wci];
+          if (Math.abs(wcx - cwt.x) < (cwt.w * 0.5 + 11) && Math.abs(wcy - cwt.y) < (cwt.h * 0.5 + 14)) {
+            this.gearHitCooldown = 0.55;
+            this.vx = (wcx >= cwt.x ? 1 : -1) * 240;
+            this.vy = -250;
             this.onGround = false;
             break;
           }

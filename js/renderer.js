@@ -269,6 +269,7 @@
         this._drawPlatforms(ctx, state.player.platforms);
         this._drawPlatforms(ctx, state.player.lifts);
         this._drawObstacles(ctx, state.player.obstacles);
+        this._drawCuckooWeights(ctx, state.player.weights);
         this._drawRechargePads(ctx, state.player.rechargePads, state.player.activePad);
         this._drawCheckpoints(ctx, state.player.checkpoints);
         this._drawExitDoor(ctx, state.player.exitDoor);
@@ -1089,6 +1090,31 @@
       ctx.font = "700 9px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("EXIT", door.x + door.w * 0.5, door.y - 5);
+      ctx.restore();
+    }
+
+    _drawCuckooWeights(ctx, weights) {
+      if (!weights || !weights.length) return;
+      ctx.save();
+      for (var i = 0; i < weights.length; i++) {
+        var w = weights[i];
+        ctx.strokeStyle = "#a37b3b";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(w.x, 0);
+        ctx.lineTo(w.x, w.y - w.h * 0.5);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#8b4724";
+        ctx.strokeStyle = "#f5d487";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(w.x, w.y, w.w * 0.5, w.h * 0.5, 0, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
