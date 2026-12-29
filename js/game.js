@@ -45,6 +45,9 @@
       this.audio = new global.CuckooAudio();
       this.strobe = new global.StrobeEngine();
       this.renderer = new global.CuckooRenderer(this.canvas);
+      this.player = new global.ClockmakerPlayer();
+      this.player.resize(this.renderer.width, this.renderer.height);
+      this.player.reset();
 
       // Game state
       this.state = "title"; // "title" | "playing" | "chiming" | "paused" | "gameover" | "victory" | "lab"
@@ -191,6 +194,7 @@
 
       window.addEventListener("resize", function () {
         self.renderer.resize();
+        self.player.resize(self.renderer.width, self.renderer.height);
       });
 
       // Overlay buttons
@@ -486,6 +490,7 @@
       this.chimeTimer = 0;
       this.chimeAdvancePending = false;
       this.strobe.trailStrength = 0.65;
+      this.player.reset();
       this._loadHour(1, false);
       this._updateOverlays();
       this._syncUI();
@@ -496,6 +501,7 @@
       this.state = "lab";
       this.chimeTimer = 0;
       this.chimeAdvancePending = false;
+      this.player.reset();
       var rpm = parseInt(this.el.labRpmSlider.value, 10) || 45;
       var slots = parseInt(this.el.labSlotsSlider.value, 10) || 6;
       this.strobe.trailStrength = (parseInt(this.el.labTrailSlider.value, 10) || 65) / 100;
@@ -721,15 +727,21 @@
       var freqSpeed = fine ? 0.45 : 2.1; // Hz/sec
       var changed = false;
 
-      if (this.keys.ArrowLeft || this.keys.KeyA) {
+      // Player movement (left / right + jump)
+      var moveDir = 0;
+      if (!fine && (this.keys.ArrowLeft || this.keys.KeyA)) moveDir -= 1;
+      if (!fine && (this.keys.ArrowRight || this.keys.KeyD)) moveDir += 1;
+      if (this.keys.ArrowUp || this.keys.KeyW) {
+        this.player.requestJump();
+      }
+      this.player.update(dt, moveDir);
+
+      // Keyboard strobe tuning (Shift + Left/Right or [ / ])
+      if ((fine && (this.keys.ArrowLeft || this.keys.KeyA)) || this.keys.BracketLeft) {
         this.strobe.setStrobeHz(this.strobe.strobeHz - freqSpeed * dt);
         changed = true;
       }
-      if (this.keys.ArrowRight || this.keys.KeyD) {
-        this.strobe.setStrobeHz(this.strobe.strobeHz + freqSpeed * dt);
-        changed = true;
-      }
-      if (this.keys.ArrowUp) {
+      if ((fine && (this.keys.ArrowRight || this.keys.KeyD)) || this.keys.BracketRight) {
         this.strobe.setStrobeHz(this.strobe.strobeHz + freqSpeed * dt);
         changed = true;
       }
@@ -814,6 +826,7 @@
       // Render frame
       this.renderer.render({
         strobe: this.strobe,
+        player: this.player,
         lightMode: this.lightMode,
         isReady: this.strobe.harmonicType === "fundamental" && this.strobe.gateAligned
       });

@@ -264,10 +264,16 @@
       // 10. Interactive right-side brass chime pull-chain
       this._drawPullChain(ctx, state.isReady);
 
-      // 11. Floating dust motes and chime burst particles
+      // 11. Brass & copper workshop platforms + Steampunk Clockmaker player
+      if (state.player) {
+        this._drawPlatforms(ctx, state.player.platforms);
+        this._drawPlayer(ctx, state.player);
+      }
+
+      // 12. Floating dust motes and chime burst particles
       this._drawParticles(ctx, w, h);
 
-      // 12. Split-mode subtle vertical divider label
+      // 13. Split-mode subtle vertical divider label
       if (lightMode === "split") {
         this._drawSplitLabel(ctx);
       }
@@ -1036,6 +1042,101 @@
       ctx.font = "700 10px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.fillText("PULL", x, ringY + 26);
+      ctx.restore();
+    }
+
+    _drawPlatforms(ctx, platforms) {
+      if (!platforms || !platforms.length) return;
+      ctx.save();
+      for (var i = 0; i < platforms.length; i++) {
+        var p = platforms[i];
+        var grad = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+        if (p.solid) {
+          grad.addColorStop(0, "#4a2c1a");
+          grad.addColorStop(0.35, "#2b1910");
+          grad.addColorStop(1, "#120c09");
+        } else {
+          grad.addColorStop(0, "#d89c4a");
+          grad.addColorStop(0.45, "#8b4724");
+          grad.addColorStop(1, "#3b1d0f");
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        this._roundRectPath(ctx, p.x, p.y, p.w, p.h, p.solid ? 0 : 4);
+        ctx.fill();
+
+        // Brass top rail highlight
+        ctx.fillStyle = p.solid ? "rgba(212, 155, 75, 0.35)" : "rgba(245, 212, 135, 0.65)";
+        ctx.fillRect(p.x, p.y, p.w, 2);
+
+        // Rivets on elevated catwalks
+        if (!p.solid) {
+          ctx.fillStyle = "#f5d487";
+          ctx.beginPath();
+          ctx.arc(p.x + 7, p.y + p.h * 0.5, 1.8, 0, TWO_PI);
+          ctx.arc(p.x + p.w - 7, p.y + p.h * 0.5, 1.8, 0, TWO_PI);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    _drawPlayer(ctx, player) {
+      var cx = player.x + player.w * 0.5;
+      var botY = player.y + player.h;
+      var stride = player.onGround ? Math.sin(player.walkCycle) * 4.5 : 3;
+      var bob = player.onGround ? Math.abs(Math.cos(player.walkCycle)) * 1.6 : -1.5;
+
+      ctx.save();
+      ctx.translate(cx, botY + bob);
+      ctx.scale(player.facing, 1);
+
+      // Soft ground shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+      ctx.beginPath();
+      ctx.ellipse(0, -bob + 1, 11, 3.2, 0, 0, TWO_PI);
+      ctx.fill();
+
+      // Boots
+      ctx.fillStyle = "#2a170d";
+      ctx.fillRect(-7 + stride * 0.5, -7, 6, 7);
+      ctx.fillRect(1 - stride * 0.5, -7, 6, 7);
+
+      // Copper-trimmed leather coat & brass apron
+      ctx.fillStyle = "#7a3b1e";
+      ctx.beginPath();
+      this._roundRectPath(ctx, -9, -23, 18, 17, 4);
+      ctx.fill();
+      ctx.strokeStyle = "#d89c4a";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Brass belt buckle
+      ctx.fillStyle = "#f5d487";
+      ctx.fillRect(-9, -14, 18, 3);
+
+      // Head
+      ctx.fillStyle = "#f0cba8";
+      ctx.beginPath();
+      ctx.arc(0, -29, 7, 0, TWO_PI);
+      ctx.fill();
+
+      // Steampunk top hat / cap with brass goggles
+      ctx.fillStyle = "#2e1c14";
+      ctx.fillRect(-9, -35, 18, 3);
+      ctx.fillRect(-6, -42, 12, 8);
+      ctx.fillStyle = "#d89c4a";
+      ctx.fillRect(-6, -37, 12, 2);
+
+      // Glowing brass goggles
+      ctx.fillStyle = "#ffb84d";
+      ctx.beginPath();
+      ctx.arc(3.5, -29.5, 2.6, 0, TWO_PI);
+      ctx.fill();
+      ctx.strokeStyle = "#3a2210";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
       ctx.restore();
     }
 

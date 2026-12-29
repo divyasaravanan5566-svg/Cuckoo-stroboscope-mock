@@ -1,0 +1,162 @@
+/* ============================================================
+ * Cuckoo Stroboscope — Steampunk Clockmaker Player & Platforms
+ * Smooth horizontal acceleration/friction, gravity, coyote time,
+ * jump buffering, and swept AABB platform landing.
+ * ============================================================ */
+(function (global) {
+  "use strict";
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  class ClockmakerPlayer {
+    constructor() {
+      this.w = 26;
+      this.h = 38;
+      this.x = 200;
+      this.y = 300;
+      this.vx = 0;
+      this.vy = 0;
+      this.facing = 1; // 1 right, -1 left
+      this.onGround = false;
+      this.coyoteTimer = 0;
+      this.jumpBuffer = 0;
+      this.walkCycle = 0;
+
+      // Tuned platformer physics
+      this.accel = 1750;
+      this.airAccel = 1150;
+      this.maxSpeed = 250;
+      this.friction = 1450;
+      this.gravity = 1180;
+      this.maxFall = 760;
+      this.jumpSpeed = 475;
+
+      this.worldW = 960;
+      this.worldH = 520;
+      this.platforms = [];
+    }
+
+    resize(w, h) {
+      var prevH = this.worldH || h;
+      this.worldW = Math.max(280, w);
+      this.worldH = Math.max(240, h);
+      var floorY = this.worldH - 18;
+
+      // Build brass & copper workshop platforms
+      this.platforms = [
+        // Main workshop floor (solid)
+        { x: 0, y: floorY, w: this.worldW, h: 24, solid: true },
+        // Left copper catwalk
+        { x: Math.max(16, this.worldW * 0.06), y: floorY - 92, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
+        // Right copper catwalk
+        { x: this.worldW - Math.max(16, this.worldW * 0.06) - Math.min(165, this.worldW * 0.22), y: floorY - 92, w: Math.min(165, this.worldW * 0.22), h: 12, solid: false },
+        // Upper brass observation ledge (left)
+        { x: Math.max(24, this.worldW * 0.14), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false },
+        // Upper brass observation ledge (right)
+        { x: this.worldW - Math.max(24, this.worldW * 0.14) - Math.min(130, this.worldW * 0.18), y: floorY - 178, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
+      ];
+
+      // Keep player inside new bounds without falling through floor
+      this.x = clamp(this.x, 8, this.worldW - this.w - 8);
+      if (this.y + this.h > floorY || Math.abs(this.worldH - prevH) > 1) {
+        this.y = Math.min(this.y, floorY - this.h);
+      }
+    }
+
+    reset() {
+      var floorY = this.worldH - 18;
+      this.x = clamp(this.worldW * 0.22, 16, this.worldW - this.w - 16);
+      this.y = floorY - this.h;
+      this.vx = 0;
+      this.vy = 0;
+      this.facing = 1;
+      this.onGround = true;
+      this.coyoteTimer = 0;
+      this.jumpBuffer = 0;
+      this.walkCycle = 0;
+    }
+
+    requestJump() {
+      this.jumpBuffer = 0.12;
+    }
+
+    update(dt, moveDir) {
+      var dir = clamp(moveDir || 0, -1, 1);
+
+      // Smooth horizontal acceleration & deceleration
+      if (dir !== 0) {
+        this.facing = dir > 0 ? 1 : -1;
+        var a = this.onGround ? this.accel : this.airAccel;
+        this.vx += dir * a * dt;
+        this.vx = clamp(this.vx, -this.maxSpeed, this.maxSpeed);
+      } else {
+        var decel = (this.onGround ? this.friction : this.friction * 0.45) * dt;
+        if (Math.abs(this.vx) <= decel) {
+          this.vx = 0;
+        } else {
+          this.vx -= Math.sign(this.vx) * decel;
+        }
+      }
+
+      // Coyote time & jump buffer
+      if (this.onGround) {
+        this.coyoteTimer = 0.10;
+      } else {
+        this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+      }
+      if (this.jumpBuffer > 0) {
+        this.jumpBuffer = Math.max(0, this.jumpBuffer - dt);
+      }
+
+      if (this.jumpBuffer > 0 && this.coyoteTimer > 0) {
+        this.vy = -this.jumpSpeed;
+        this.onGround = false;
+        this.coyoteTimer = 0;
+        this.jumpBuffer = 0;
+      }
+
+      // Gravity
+      this.vy = Math.min(this.maxFall, this.vy + this.gravity * dt);
+
+      // Horizontal move & world bounds
+      this.x += this.vx * dt;
+      if (this.x < 8) {
+        this.x = 8;
+        if (this.vx < 0) this.vx = 0;
+      } else if (this.x + this.w > this.worldW - 8) {
+        this.x = this.worldW - this.w - 8;
+        if (this.vx > 0) this.vx = 0;
+      }
+
+      // Swept vertical move & proper platform landing (prevents tunneling)
+      var prevBottom = this.y + this.h;
+      this.y += this.vy * dt;
+      var nextBottom = this.y + this.h;
+
+      this.onGround = false;
+      if (this.vy >= 0) {
+        for (var i = 0; i < this.platforms.length; i++) {
+          var p = this.platforms[i];
+          var overlapX = (this.x + this.w - 4) > p.x && (this.x + 4) < (p.x + p.w);
+          if (overlapX && prevBottom <= p.y + 4 && nextBottom >= p.y) {
+            this.y = p.y - this.h;
+            this.vy = 0;
+            this.onGround = true;
+            break;
+          }
+        }
+      }
+
+      // Walk animation phase
+      if (this.onGround && Math.abs(this.vx) > 8) {
+        this.walkCycle += Math.abs(this.vx) * dt * 0.09;
+      } else if (this.onGround) {
+        this.walkCycle = 0;
+      }
+    }
+  }
+
+  global.ClockmakerPlayer = ClockmakerPlayer;
+})(window);
