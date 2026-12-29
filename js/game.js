@@ -139,6 +139,13 @@
         settingsOverlay: document.getElementById("settingsOverlay"),
         exitOverlay: document.getElementById("exitOverlay"),
         pauseOverlay: document.getElementById("pauseOverlay"),
+        levelCompleteOverlay: document.getElementById("levelCompleteOverlay"),
+        lcHeading: document.getElementById("lcHeading"),
+        lcSubtitle: document.getElementById("lcSubtitle"),
+        lcStars: document.getElementById("lcStars"),
+        lcScore: document.getElementById("lcScore"),
+        btnNextLevel: document.getElementById("btnNextLevel"),
+        btnLevelMenu: document.getElementById("btnLevelMenu"),
         endOverlay: document.getElementById("endOverlay"),
         highScoreLine: document.getElementById("highScoreLine"),
 
@@ -330,6 +337,16 @@
         self.audio.unlock();
         self.startClockwork();
       });
+      this.el.btnNextLevel.addEventListener("click", function () {
+        self.audio.unlock();
+        self.advanceToNextLevel();
+      });
+      this.el.btnLevelMenu.addEventListener("click", function () {
+        self.state = "title";
+        self._loadHour(1, true);
+        self._updateOverlays();
+        self._syncUI();
+      });
       this.el.btnEndLab.addEventListener("click", function () {
         self.audio.unlock();
         self.enterLab();
@@ -438,6 +455,8 @@
         } else if (e.code === "KeyF" || e.code === "Enter") {
           if (self.state === "playing" || self.state === "lab") {
             self.attemptChime();
+          } else if (self.state === "levelComplete") {
+            self.advanceToNextLevel();
           } else if (self.state === "title" || self.state === "gameover" || self.state === "victory") {
             self.startClockwork();
           } else if (self.state === "paused") {
@@ -801,6 +820,14 @@
       this.el.btnSettingLight.textContent = LIGHT_LABELS[this.lightMode];
     }
 
+    advanceToNextLevel() {
+      this.state = "playing";
+      this._loadHour(this.hour + 1, false);
+      this._updateOverlays();
+      this._syncUI();
+      this.showCallout("Hour " + global.StrobeLevels.romanHour(this.hour) + " — Keep tuning!", "");
+    }
+
     _updateOverlays() {
       var isTitle = this.state === "title";
       var isProgress = this.state === "progress";
@@ -808,6 +835,7 @@
       var isSettings = this.state === "settings";
       var isExit = this.state === "exit";
       var isPause = this.state === "paused";
+      var isLevelComplete = this.state === "levelComplete";
       var isEnd = this.state === "gameover" || this.state === "victory";
       var isLab = this.state === "lab"
         || (this.state === "chiming" && !this.chimeAdvancePending)
@@ -819,6 +847,7 @@
       this.el.settingsOverlay.classList.toggle("active", isSettings);
       this.el.exitOverlay.classList.toggle("active", isExit);
       this.el.pauseOverlay.classList.toggle("active", isPause);
+      this.el.levelCompleteOverlay.classList.toggle("active", isLevelComplete);
       this.el.endOverlay.classList.toggle("active", isEnd);
 
       this.el.clockworkPanel.classList.toggle("hidden", isLab);
@@ -1015,9 +1044,13 @@
               if (this.hour >= 12) {
                 this._finishGame(true, "Every hour chimed in golden harmony!");
               } else {
-                this.state = "playing";
-                this._loadHour(this.hour + 1, false);
-                this.showCallout("Hour " + global.StrobeLevels.romanHour(this.hour) + " — Keep tuning!", "");
+                var stars = this._calcStars();
+                this.el.lcHeading.textContent = "Level " + this.hour + " Complete!";
+                this.el.lcSubtitle.textContent = "Great job! Next up: Hour " + global.StrobeLevels.romanHour(this.hour + 1) + ".";
+                this.el.lcStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+                this.el.lcScore.textContent = String(this.score);
+                this.state = "levelComplete";
+                this._updateOverlays();
               }
             } else {
               this.state = "lab";
