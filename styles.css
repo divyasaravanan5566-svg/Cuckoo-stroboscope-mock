@@ -439,6 +439,36 @@ kbd {
   grid-column: 1 / -1;
 }
 
+.profile-reg-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.profile-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 151, 70, 0.45);
+  background: rgba(12, 14, 21, 0.85);
+  color: var(--cream);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.profile-input:focus {
+  border-color: var(--brass-bright);
+}
+
+.profile-badge {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--brass-bright);
+}
+
 .level-select-row {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

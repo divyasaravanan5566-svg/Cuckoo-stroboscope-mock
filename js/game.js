@@ -12,12 +12,13 @@
   var LIGHT_LABELS = { strobe: "Strobe", split: "Split", steady: "Steady" };
 
   function safeReadProgress() {
-    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
+    var fallback = { playerName: "Apprentice", bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
     try {
       var raw = global.localStorage.getItem(PROGRESS_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         return {
+          playerName: typeof parsed.playerName === "string" && parsed.playerName.trim() ? parsed.playerName.trim().slice(0, 20) : "Apprentice",
           bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
           maxHour: Number.isFinite(parsed.maxHour) ? parsed.maxHour : 0,
           bestStreak: Number.isFinite(parsed.bestStreak) ? parsed.bestStreak : 0,
@@ -128,6 +129,10 @@
         calloutBanner: document.getElementById("calloutBanner"),
 
         titleOverlay: document.getElementById("titleOverlay"),
+        playerNameInput: document.getElementById("playerNameInput"),
+        btnSaveProfile: document.getElementById("btnSaveProfile"),
+        profileDisplay: document.getElementById("profileDisplay"),
+        progPlayerName: document.getElementById("progPlayerName"),
         levelSelectRow: document.getElementById("levelSelectRow"),
         progressOverlay: document.getElementById("progressOverlay"),
         settingsOverlay: document.getElementById("settingsOverlay"),
@@ -258,8 +263,19 @@
         self.cycleLightMode();
         self._syncSettingsOverlay();
       });
+      this.el.btnSaveProfile.addEventListener("click", function () {
+        self.audio.unlock();
+        self._savePlayerProfile();
+      });
+      this.el.playerNameInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          self._savePlayerProfile();
+        }
+      });
+
       this.el.btnResetProgress.addEventListener("click", function () {
-        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
+        self.progress = { playerName: self.progress.playerName || "Apprentice", bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1, levelStars: {}, achievements: {} };
         self.bestScore = 0;
         safeWriteProgress(self.progress);
         self._syncUI();
@@ -384,6 +400,7 @@
 
       // Keyboard controls
       window.addEventListener("keydown", function (e) {
+        if (document.activeElement === self.el.playerNameInput) return;
         if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].indexOf(e.code) >= 0) {
           e.preventDefault();
         }
@@ -677,6 +694,15 @@
       }, 2100);
     }
 
+    _savePlayerProfile() {
+      var raw = (this.el.playerNameInput.value || "").trim().slice(0, 20);
+      var name = raw || "Apprentice";
+      this.progress.playerName = name;
+      safeWriteProgress(this.progress);
+      this._updateOverlays();
+      this.showCallout("Profile saved: " + name, "good");
+    }
+
     _calcStars() {
       if (this.lives >= 3 && this.timeLeft >= 25) return 3;
       if (this.lives >= 2 && this.timeLeft >= 12) return 2;
@@ -692,6 +718,7 @@
     }
 
     _renderProgressOverlay() {
+      this.el.progPlayerName.textContent = "Profile: " + (this.progress.playerName || "Apprentice");
       this.el.progBestScore.textContent = String(this.progress.bestScore);
       this.el.progMaxHour.textContent = this.progress.maxHour + " / 12";
       this.el.progBestStreak.textContent = "×" + this.progress.bestStreak;
@@ -750,6 +777,11 @@
       this.el.btnModeSwitch.classList.toggle("active", isLab);
 
       this.el.highScoreLine.textContent = "Best Score: " + this.bestScore;
+      var pName = this.progress.playerName || "Apprentice";
+      this.el.profileDisplay.textContent = "Clockmaker: " + pName;
+      if (document.activeElement !== this.el.playerNameInput) {
+        this.el.playerNameInput.value = pName === "Apprentice" ? "" : pName;
+      }
 
       // Sync 5-level unlock buttons
       var lvlBtns = this.el.levelSelectRow.querySelectorAll(".level-btn");

@@ -91,6 +91,12 @@
           Uses gentle amber phosphor-ghost persistence (no harsh full-screen white flashes). Toggle <strong>Steady</strong> or <strong>Split</strong> light anytime.
         </div>
 
+        <div class="profile-reg-row">
+          <input id="playerNameInput" class="profile-input" type="text" maxlength="20" placeholder="Enter clockmaker name..." aria-label="Player name">
+          <button id="btnSaveProfile" class="btn-brass btn-secondary btn-sm" type="button">Save</button>
+        </div>
+        <p id="profileDisplay" class="profile-badge">Clockmaker: Apprentice</p>
+
         <div id="levelSelectRow" class="level-select-row" aria-label="Select unlocked level">
           <button class="level-btn" data-level="1" type="button">1 · Attic</button>
           <button class="level-btn" data-level="2" type="button">2 · Gears</button>
@@ -114,6 +120,7 @@
       <section id="progressOverlay" class="overlay-card" aria-labelledby="progressHeading">
         <div class="overlay-ornament" aria-hidden="true">❖ ──── ⚙ ──── ❖</div>
         <h2 id="progressHeading" class="overlay-title">Clockmaker Progress</h2>
+        <p id="progPlayerName" class="profile-badge">Profile: Apprentice</p>
         <p class="overlay-sub">Your workshop records across the 12-hour escapement.</p>
 
         <div class="end-summary">
