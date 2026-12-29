@@ -116,6 +116,14 @@
           { x: this.worldW * 0.55, y: floorY - gearR * 1.12 + 2, r: gearR * 1.05, teeth: 12, angle: 0.8, speed: 3.5 },
           { x: this.worldW * 0.64, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 1.2, speed: -3.2 }
         ];
+      } else if (this.currentLevel >= 5) {
+        this.gears = [
+          { x: this.worldW * 0.33, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.6 },
+          { x: this.worldW * 0.415, y: floorY - gearR * 1.12 + 2, r: gearR * 1.05, teeth: 12, angle: 0.3, speed: -3.9 },
+          { x: this.worldW * 0.50, y: floorY - gearR * 1.2 + 2, r: gearR * 1.1, teeth: 12, angle: 0.6, speed: 4.1 },
+          { x: this.worldW * 0.585, y: floorY - gearR * 1.12 + 2, r: gearR * 1.05, teeth: 12, angle: 0.9, speed: -3.9 },
+          { x: this.worldW * 0.67, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 1.2, speed: 3.6 }
+        ];
       } else {
         this.gears = [
           { x: this.worldW * 0.38, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.4 },
@@ -146,7 +154,8 @@
           x: this.worldW * 0.68 + 40,
           y: towerTopY - 54,
           w: 36,
-          h: 54
+          h: 54,
+          isMaster: this.currentLevel >= 5
         };
       } else {
         this.checkpoints = [];

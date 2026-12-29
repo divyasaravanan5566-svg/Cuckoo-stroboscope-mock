@@ -1086,10 +1086,10 @@
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = "#5ee39a";
+      ctx.fillStyle = door.isMaster ? "#f5d487" : "#5ee39a";
       ctx.font = "700 9px ui-monospace, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("EXIT", door.x + door.w * 0.5, door.y - 5);
+      ctx.fillText(door.isMaster ? "MASTER EXIT" : "EXIT", door.x + door.w * 0.5, door.y - 5);
       ctx.restore();
     }
 
