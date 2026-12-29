@@ -549,7 +549,9 @@
       this.el.slotCountVal.textContent = String(cfg.slots);
       this.el.targetHintText.textContent = cfg.hour === 1
         ? "Attic Threshold: Freeze 2 gear nodes, cross to EXIT or press F!"
-        : cfg.hint;
+        : (cfg.hour === 2
+          ? "Brass Gearworks: Freeze 4 gear nodes, ride shuttles & lifts to EXIT!"
+          : cfg.hint);
       this.el.harmonicHint.textContent = cfg.driftAmp > 0 ? "Swaying RPM" : "Lock: 1× Clean";
     }
 
@@ -699,7 +701,11 @@
         || (this.state === "paused" && this.prevPlayState === "lab");
       this.el.modeBadge.textContent = isLab
         ? "Optical Lab Sandbox"
-        : (this.hour === 1 ? "Attic Threshold · Hour I" : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour));
+        : (this.hour === 1
+          ? "Attic Threshold · Hour I"
+          : (this.hour === 2
+            ? "Brass Gearworks · Hour II"
+            : "Clockwork · Hour " + global.StrobeLevels.romanHour(this.hour)));
 
       this.el.scoreVal.textContent = String(this.score);
       var mult = Math.min(4, 1 + Math.floor(Math.max(0, this.streak - 1) / 2) * 0.5);

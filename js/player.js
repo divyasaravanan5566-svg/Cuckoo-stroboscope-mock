@@ -80,11 +80,16 @@
         { x: this.worldW - Math.max(24, this.worldW * 0.14) - Math.min(130, this.worldW * 0.18), y: floorY - 170, w: Math.min(130, this.worldW * 0.18), h: 12, solid: false }
       ];
 
-      // Moving brass lifts for easy climbing & gap crossing
+      // Moving brass lifts & horizontal shuttles for easy climbing & gap crossing
       this.lifts = [
         { baseX: leftFloorW - 44, baseY: floorY - 64, x: leftFloorW - 44, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: 0 },
         { baseX: rightFloorX - 24, baseY: floorY - 64, x: rightFloorX - 24, y: floorY - 64, w: 68, h: 11, dx: 0, dy: 0, ampX: 0, ampY: 52, speed: 1.5, phase: Math.PI }
       ];
+      if (this.currentLevel >= 2) {
+        this.lifts.push(
+          { baseX: this.worldW * 0.50 - 34, baseY: floorY - 122, x: this.worldW * 0.50 - 34, y: floorY - 122, w: 68, h: 11, dx: 0, dy: 0, ampX: Math.min(72, this.worldW * 0.08), ampY: 0, speed: 1.4, phase: 0 }
+        );
+      }
 
       // Clockwork obstacles (bobbing brass steam-pistons)
       this.obstacles = [
@@ -92,12 +97,19 @@
         { baseX: this.worldW * 0.72, baseY: floorY - 46, x: this.worldW * 0.72, y: floorY - 46, r: 12, ampY: 22, speed: 2.2, phase: Math.PI }
       ];
 
-      // Flashing stroboscope gears along the workshop crossing (2 gear nodes on Level 1)
+      // Flashing stroboscope gears along the workshop crossing (2 on Level 1, 4 on Level 2)
       var gearR = Math.max(22, Math.min(34, this.worldW * 0.036));
       if (this.currentLevel === 1) {
         this.gears = [
           { x: this.worldW * 0.44, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.0 },
           { x: this.worldW * 0.56, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0.5, speed: -3.0 }
+        ];
+      } else if (this.currentLevel === 2) {
+        this.gears = [
+          { x: this.worldW * 0.36, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 0, speed: 3.2 },
+          { x: this.worldW * 0.45, y: floorY - gearR * 1.12 + 2, r: gearR * 1.05, teeth: 12, angle: 0.4, speed: -3.5 },
+          { x: this.worldW * 0.55, y: floorY - gearR * 1.12 + 2, r: gearR * 1.05, teeth: 12, angle: 0.8, speed: 3.5 },
+          { x: this.worldW * 0.64, y: floorY - gearR + 2, r: gearR, teeth: 10, angle: 1.2, speed: -3.2 }
         ];
       } else {
         this.gears = [
