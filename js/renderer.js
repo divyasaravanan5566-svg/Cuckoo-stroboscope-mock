@@ -1243,6 +1243,15 @@
       ctx.translate(cx, botY + bob);
       ctx.scale(player.facing, 1);
 
+      // Warm dynamic lantern halo around the Clockmaker
+      var aura = ctx.createRadialGradient(0, -22, 4, 0, -22, 52);
+      aura.addColorStop(0, "rgba(255, 196, 102, 0.22)");
+      aura.addColorStop(1, "rgba(255, 196, 102, 0)");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, -22, 52, 0, TWO_PI);
+      ctx.fill();
+
       // Soft ground shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
       ctx.beginPath();

@@ -9,7 +9,7 @@
     constructor() {
       this.ctx = null;
       this.master = null;
-      this.muted = false;
+      this.muted = true;
       this.initialized = false;
     }
 

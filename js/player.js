@@ -27,14 +27,14 @@
       this.walkCycle = 0;
 
       // Responsive platformer physics
-      this.accel = 2400;
-      this.airAccel = 1750;
-      this.maxSpeed = 270;
-      this.sprintMult = 1.45;
-      this.friction = 1950;
+      this.accel = 2650;
+      this.airAccel = 2000;
+      this.maxSpeed = 280;
+      this.sprintMult = 1.48;
+      this.friction = 2150;
       this.gravity = 1180;
       this.maxFall = 780;
-      this.jumpSpeed = 505;
+      this.jumpSpeed = 520;
 
       this.worldW = 960;
       this.worldH = 520;

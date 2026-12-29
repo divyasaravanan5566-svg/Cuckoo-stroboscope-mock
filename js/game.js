@@ -861,8 +861,8 @@
       this.el.streakVal.textContent = "×" + (mult % 1 === 0 ? mult : mult.toFixed(1));
       this.el.livesVal.textContent = "●".repeat(Math.max(0, this.lives)) + "○".repeat(Math.max(0, 3 - this.lives));
       this.el.livesVal.setAttribute("aria-label", this.lives + " attempts left");
-      this.el.timerVal.textContent = Math.ceil(this.timeLeft) + "s";
-      this.el.timerPill.classList.toggle("low", this.state === "playing" && this.timeLeft <= 12);
+      this.el.timerVal.textContent = "∞";
+      this.el.timerPill.classList.remove("low");
 
       // Battery gauges
       var sPct = Math.round(this.player.strobeEnergy);
@@ -1002,14 +1002,7 @@
           }
         }
 
-        // Clockwork mainspring countdown
-        if (this.state === "playing") {
-          this.timeLeft = Math.max(0, this.timeLeft - dt);
-          if (this.timeLeft <= 0) {
-            this.audio.playMisfire();
-            this._finishGame(false, "Time ran out before the clock struck Hour " + global.StrobeLevels.romanHour(this.hour) + ".");
-          }
-        }
+        // Untimed relaxed clockwork mode (no countdown)
 
         // Chime pop-out animation sequence
         var chimeProg = 0;
