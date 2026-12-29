@@ -12,7 +12,7 @@
   var LIGHT_LABELS = { strobe: "Strobe", split: "Split", steady: "Steady" };
 
   function safeReadProgress() {
-    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0 };
+    var fallback = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1 };
     try {
       var raw = global.localStorage.getItem(PROGRESS_KEY);
       if (raw) {
@@ -21,7 +21,8 @@
           bestScore: Number.isFinite(parsed.bestScore) ? parsed.bestScore : 0,
           maxHour: Number.isFinite(parsed.maxHour) ? parsed.maxHour : 0,
           bestStreak: Number.isFinite(parsed.bestStreak) ? parsed.bestStreak : 0,
-          totalChimes: Number.isFinite(parsed.totalChimes) ? parsed.totalChimes : 0
+          totalChimes: Number.isFinite(parsed.totalChimes) ? parsed.totalChimes : 0,
+          unlockedLevel: Number.isFinite(parsed.unlockedLevel) ? Math.max(1, Math.min(5, parsed.unlockedLevel)) : 1
         };
       }
       var legacy = parseInt(global.localStorage.getItem(HIGH_SCORE_KEY), 10);
@@ -124,6 +125,7 @@
         calloutBanner: document.getElementById("calloutBanner"),
 
         titleOverlay: document.getElementById("titleOverlay"),
+        levelSelectRow: document.getElementById("levelSelectRow"),
         progressOverlay: document.getElementById("progressOverlay"),
         settingsOverlay: document.getElementById("settingsOverlay"),
         exitOverlay: document.getElementById("exitOverlay"),
@@ -253,13 +255,25 @@
         self._syncSettingsOverlay();
       });
       this.el.btnResetProgress.addEventListener("click", function () {
-        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0 };
+        self.progress = { bestScore: 0, maxHour: 0, bestStreak: 0, totalChimes: 0, unlockedLevel: 1 };
         self.bestScore = 0;
         safeWriteProgress(self.progress);
         self._syncUI();
         self._updateOverlays();
         self.showCallout("Workshop records reset.", "");
       });
+
+      // 5-Level selector buttons on Main Menu
+      var lvlBtns = this.el.levelSelectRow.querySelectorAll(".level-btn");
+      for (var lb = 0; lb < lvlBtns.length; lb++) {
+        lvlBtns[lb].addEventListener("click", function () {
+          var lvl = parseInt(this.getAttribute("data-level"), 10);
+          if (lvl <= self.progress.unlockedLevel) {
+            self.audio.unlock();
+            self.startClockwork(lvl);
+          }
+        });
+      }
       this.el.btnResume.addEventListener("click", function () {
         self.togglePause();
       });
@@ -492,9 +506,10 @@
       }
     }
 
-    startClockwork() {
+    startClockwork(startHour) {
+      var lvl = startHour && startHour >= 1 && startHour <= 12 ? startHour : 1;
       this.state = "playing";
-      this.hour = 1;
+      this.hour = lvl;
       this.score = 0;
       this.streak = 0;
       this.bestStreak = 0;
@@ -504,10 +519,10 @@
       this.chimeAdvancePending = false;
       this.strobe.trailStrength = 0.65;
       this.player.reset();
-      this._loadHour(1, false);
+      this._loadHour(lvl, false);
       this._updateOverlays();
       this._syncUI();
-      this.showCallout("Hour I — Freeze the spinning wheel!", "");
+      this.showCallout("Hour " + global.StrobeLevels.romanHour(lvl) + " — Freeze the spinning wheel!", "");
     }
 
     enterLab() {
@@ -593,6 +608,9 @@
           this.progress.bestScore = this.bestScore;
         }
         if (this.hour > this.progress.maxHour) this.progress.maxHour = this.hour;
+        if (this.hour < 5 && this.hour + 1 > this.progress.unlockedLevel) {
+          this.progress.unlockedLevel = this.hour + 1;
+        }
         if (this.bestStreak > this.progress.bestStreak) this.progress.bestStreak = this.bestStreak;
         this.progress.totalChimes++;
         safeWriteProgress(this.progress);
@@ -695,6 +713,13 @@
       this.el.btnModeSwitch.classList.toggle("active", isLab);
 
       this.el.highScoreLine.textContent = "Best Score: " + this.bestScore;
+
+      // Sync 5-level unlock buttons
+      var lvlBtns = this.el.levelSelectRow.querySelectorAll(".level-btn");
+      for (var i = 0; i < lvlBtns.length; i++) {
+        var lvl = parseInt(lvlBtns[i].getAttribute("data-level"), 10);
+        lvlBtns[i].disabled = lvl > this.progress.unlockedLevel;
+      }
     }
 
     _syncUI() {
@@ -779,10 +804,20 @@
         this.audio.playCuckoo(1);
         this.hoursChimed++;
         this.score += 500 + Math.round(this.timeLeft * 5);
+        if (this.score > this.bestScore) {
+          this.bestScore = this.score;
+          this.progress.bestScore = this.bestScore;
+        }
+        if (this.hour > this.progress.maxHour) this.progress.maxHour = this.hour;
+        if (this.hour < 5 && this.hour + 1 > this.progress.unlockedLevel) {
+          this.progress.unlockedLevel = this.hour + 1;
+        }
+        this.progress.totalChimes++;
+        safeWriteProgress(this.progress);
         this.state = "chiming";
         this.chimeTimer = 0;
         this.chimeAdvancePending = true;
-        this.showCallout("Attic Exit Cleared! +500", "good");
+        this.showCallout("Level " + this.hour + " Cleared! +500", "good");
       }
 
       // Keyboard strobe tuning ([ / ])

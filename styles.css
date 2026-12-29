@@ -439,6 +439,38 @@ kbd {
   grid-column: 1 / -1;
 }
 
+.level-select-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.level-btn {
+  padding: 6px 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(201, 151, 70, 0.45);
+  background: rgba(45, 34, 23, 0.82);
+  color: var(--brass-bright);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.level-btn:hover:not(:disabled) {
+  border-color: #ffe4a3;
+  transform: translateY(-1px);
+}
+
+.level-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: rgba(201, 151, 70, 0.18);
+  color: var(--cream-dim);
+}
+
 .hour-badges {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
